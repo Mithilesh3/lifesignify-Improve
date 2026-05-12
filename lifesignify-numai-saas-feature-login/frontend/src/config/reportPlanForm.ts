@@ -151,31 +151,17 @@ const standardFields: ReportFieldKey[] = [
 ];
 
 const enterpriseFields: ReportFieldKey[] = [
-  ...standardFields,
-  "focusArea",
-  "language",
-  "incomeRangeMonthly",
-  "stressLevel",
-  "workMode",
-  "industry",
-  "employmentType",
-  "incomeRangeAnnual",
-  "debtRange",
+  "fullName",
+  "mobileNumber",
+  "dateOfBirth",
+  "gender",
+  "city",
+  "concernPrimary",
   "goal1",
-  "goal2",
-  "goal3",
-  "challenge1",
-  "challenge2",
-  "challenge3",
-  "reportEmphasis",
-  "healthConcerns",
-  "birthTime",
-  "birthCountry",
-  "socialHandle",
-  "domainHandle",
-  "residenceNumber",
-  "vehicleNumber",
-  "spiritualPreference",
+  "focusArea",
+  "email",
+  "nameVariations",
+  "businessName",
 ];
 
 const _unique = (fields: ReportFieldKey[]): ReportFieldKey[] => Array.from(new Set(fields));
@@ -200,7 +186,6 @@ export const planRequiredFields: Record<ReportPlanKey, ReportFieldKey[]> = {
     "nameVariations",
     "dateOfBirth",
     "mobileNumber",
-    "birthTime",
     "city",
     "goal1",
     "focusArea",
@@ -265,7 +250,6 @@ export const planValidationSchemas: Record<ReportPlanKey, z.ZodTypeAny> = {
   ENTERPRISE: enterpriseSchema.extend({
     nameVariations: z.string().min(2, "Name variations are required"),
     goal1: z.string().min(2, "At least one goal is required"),
-    birthTime: z.string().min(1, "Birth time is required"),
     focusArea: z.string().min(2, "Priority focus is required"),
     concernPrimary: z.string().min(2, "Specific issue/question is required"),
   }),
@@ -463,38 +447,24 @@ export const buildReportSubmitPayload = (state: ReportFormState) => {
     : [];
   const birthPlace = [birthCity, birthCountry].filter(Boolean).join(", ");
   const mappedFocus = mapFocus(state.focusArea || "general_alignment");
-  const priorityFocus =
-    mappedFocus === "career_growth"
-      ? "career"
-      : mappedFocus === "finance_debt"
-        ? "money"
-        : mappedFocus === "relationship"
-          ? "relationship"
-          : mappedFocus === "health_stability"
-            ? "health"
-            : "career";
+  const flatContract =
+    state.plan === "ENTERPRISE"
+      ? {}
+      : {
+          // Flat contract (basic/standard)
+          name: state.fullName,
+          dob: state.dateOfBirth,
+          mobile_number: state.mobileNumber,
+          ...(nameVariationList.length ? { name_variations: nameVariationList } : {}),
+          ...(genderValue ? { gender: mapGender(genderValue) } : {}),
+          ...(currentIssues.length ? { current_issues: currentIssues } : {}),
+          ...(birthTime ? { birth_time: birthTime } : {}),
+          ...(birthPlace ? { birth_place: birthPlace } : {}),
+          ...(goals.length ? { goals } : {}),
+        };
+
   return {
-    // Flat contract (basic/standard/premium)
-    name: state.fullName,
-    dob: state.dateOfBirth,
-    mobile_number: state.mobileNumber,
-    ...(nameVariationList.length ? { name_variations: nameVariationList } : {}),
-    ...(genderValue ? { gender: mapGender(genderValue) } : {}),
-    ...(currentIssues.length ? { current_issues: currentIssues } : {}),
-    ...(birthTime ? { birth_time: birthTime } : {}),
-    ...(birthPlace ? { birth_place: birthPlace } : {}),
-    ...(goals.length ? { goals } : {}),
-    ...(state.plan === "ENTERPRISE"
-      ? {
-          current_status: {
-            career: "growing",
-            relationship: (state.relationshipStatus || state.maritalStatus || "single").toLowerCase(),
-            financial: "unstable",
-          },
-          priority_focus: priorityFocus,
-          specific_question: normalizedPrimaryChallenge,
-        }
-      : {}),
+    ...flatContract,
 
     // Nested contract (backward compatibility)
     identity: {

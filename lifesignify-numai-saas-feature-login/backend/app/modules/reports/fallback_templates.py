@@ -287,21 +287,21 @@ SECTION_METRICS: Dict[str, List[str]] = {
 # Premium-only metric mapping to reduce repeated trait labels across pages.
 # Keeps scoring logic unchanged and only varies which existing scores are surfaced.
 PREMIUM_SECTION_METRICS: Dict[str, List[str]] = {
-    "full_identity_profile": ["confidence_score", "dharma_alignment_score"],
-    "core_numbers": ["confidence_score", "life_stability_index"],
-    "advanced_name_numerology": ["confidence_score", "dharma_alignment_score"],
-    "karmic_name_analysis": ["karma_pressure_index", "dharma_alignment_score"],
-    "planetary_name_support_mapping": ["dharma_alignment_score", "confidence_score"],
-    "multi_name_correction_options": ["confidence_score", "karma_pressure_index"],
-    "name_optimization_scoring": ["confidence_score", "dharma_alignment_score"],
-    "prefix_suffix_advanced_logic": ["dharma_alignment_score", "confidence_score"],
+    "full_identity_profile": ["life_stability_index", "confidence_score"],
+    "core_numbers": ["financial_discipline_index", "emotional_regulation_index"],
+    "advanced_name_numerology": ["confidence_score", "financial_discipline_index"],
+    "karmic_name_analysis": ["karma_pressure_index", "emotional_regulation_index"],
+    "planetary_name_support_mapping": ["dharma_alignment_score", "life_stability_index"],
+    "multi_name_correction_options": ["confidence_score", "life_stability_index"],
+    "name_optimization_scoring": ["financial_discipline_index", "confidence_score"],
+    "prefix_suffix_advanced_logic": ["karma_pressure_index", "confidence_score"],
     "mobile_numerology_advanced": ["emotional_regulation_index", "financial_discipline_index"],
     "mobile_digit_micro_analysis": ["emotional_regulation_index", "life_stability_index"],
-    "mobile_energy_forecasting": ["emotional_regulation_index", "dharma_alignment_score"],
-    "name_mobile_alignment": ["dharma_alignment_score", "emotional_regulation_index"],
-    "dob_name_alignment": ["dharma_alignment_score", "confidence_score"],
-    "dob_mobile_alignment": ["emotional_regulation_index", "dharma_alignment_score"],
-    "full_system_alignment_score": ["dharma_alignment_score", "confidence_score"],
+    "mobile_energy_forecasting": ["confidence_score", "emotional_regulation_index"],
+    "name_mobile_alignment": ["financial_discipline_index", "dharma_alignment_score"],
+    "dob_name_alignment": ["dharma_alignment_score", "emotional_regulation_index"],
+    "dob_mobile_alignment": ["emotional_regulation_index", "karma_pressure_index"],
+    "full_system_alignment_score": ["life_stability_index", "financial_discipline_index"],
     "strength_vs_risk_matrix": ["confidence_score", "karma_pressure_index"],
     "life_area_scores": ["financial_discipline_index", "emotional_regulation_index"],
     "mulank_deep_analysis": ["confidence_score", "life_stability_index"],
@@ -309,26 +309,26 @@ PREMIUM_SECTION_METRICS: Dict[str, List[str]] = {
     "lo_shu_grid_advanced": ["life_stability_index", "karma_pressure_index"],
     "planetary_influence_mapping": ["dharma_alignment_score", "confidence_score"],
     "current_planetary_phase": ["dharma_alignment_score", "life_stability_index"],
-    "upcoming_transit_highlights": ["life_stability_index", "dharma_alignment_score"],
-    "personal_year_analysis": ["life_stability_index", "confidence_score"],
-    "monthly_cycle_analysis": ["life_stability_index", "confidence_score"],
-    "critical_decision_windows": ["confidence_score", "dharma_alignment_score"],
-    "wealth_cycle_analysis": ["financial_discipline_index", "confidence_score"],
-    "career_growth_timeline": ["financial_discipline_index", "confidence_score"],
+    "upcoming_transit_highlights": ["dharma_alignment_score", "emotional_regulation_index"],
+    "personal_year_analysis": ["life_stability_index", "financial_discipline_index"],
+    "monthly_cycle_analysis": ["life_stability_index", "emotional_regulation_index"],
+    "critical_decision_windows": ["confidence_score", "karma_pressure_index"],
+    "wealth_cycle_analysis": ["financial_discipline_index", "dharma_alignment_score"],
+    "career_growth_timeline": ["life_stability_index", "confidence_score"],
     "relationship_timing_patterns": ["emotional_regulation_index", "dharma_alignment_score"],
-    "dynamic_lucky_numbers": ["confidence_score", "dharma_alignment_score"],
-    "situational_caution_numbers": ["karma_pressure_index", "dharma_alignment_score"],
-    "neutral_number_strategy_usage": ["life_stability_index", "confidence_score"],
+    "dynamic_lucky_numbers": ["confidence_score", "financial_discipline_index"],
+    "situational_caution_numbers": ["karma_pressure_index", "financial_discipline_index"],
+    "neutral_number_strategy_usage": ["life_stability_index", "emotional_regulation_index"],
     "color_strategy": ["dharma_alignment_score", "life_stability_index"],
     "energy_objects_recommendation": ["emotional_regulation_index", "life_stability_index"],
-    "advanced_remedies_engine": ["karma_pressure_index", "life_stability_index"],
+    "advanced_remedies_engine": ["karma_pressure_index", "dharma_alignment_score"],
     "business_brand_naming": ["financial_discipline_index", "confidence_score"],
-    "signature_energy_analysis": ["confidence_score", "dharma_alignment_score"],
-    "mobile_optimization_strategy": ["emotional_regulation_index", "life_stability_index"],
-    "life_strategy_recommendations": ["confidence_score", "dharma_alignment_score"],
+    "signature_energy_analysis": ["confidence_score", "karma_pressure_index"],
+    "mobile_optimization_strategy": ["emotional_regulation_index", "financial_discipline_index"],
+    "life_strategy_recommendations": ["dharma_alignment_score", "life_stability_index"],
     "priority_action_plan": ["confidence_score", "karma_pressure_index"],
-    "risk_alerts_and_mitigation": ["karma_pressure_index", "life_stability_index"],
-    "premium_summary_narrative": ["confidence_score", "dharma_alignment_score"],
+    "risk_alerts_and_mitigation": ["karma_pressure_index", "emotional_regulation_index"],
+    "premium_summary_narrative": ["confidence_score", "life_stability_index"],
 }
 
 SECTION_KEY_ALIASES: Dict[str, str] = {
@@ -431,63 +431,689 @@ def _alignment_label_premium(name_num: int | None, mobile_num: int | None) -> st
     return "मिश्रित सामंजस्य"
 
 
-def _premium_dynamic_traits(
+PREMIUM_NAME_SECTIONS = {
+    "advanced_name_numerology",
+    "karmic_name_analysis",
+    "planetary_name_support_mapping",
+    "multi_name_correction_options",
+    "name_optimization_scoring",
+    "prefix_suffix_advanced_logic",
+}
+PREMIUM_MOBILE_SECTIONS = {
+    "mobile_numerology_advanced",
+    "mobile_digit_micro_analysis",
+    "mobile_energy_forecasting",
+}
+PREMIUM_ALIGNMENT_SECTIONS = {
+    "name_mobile_alignment",
+    "dob_name_alignment",
+    "dob_mobile_alignment",
+    "full_system_alignment_score",
+    "strength_vs_risk_matrix",
+    "life_area_scores",
+}
+PREMIUM_TIMING_SECTIONS = {
+    "current_planetary_phase",
+    "upcoming_transit_highlights",
+    "personal_year_analysis",
+    "monthly_cycle_analysis",
+    "critical_decision_windows",
+    "wealth_cycle_analysis",
+    "career_growth_timeline",
+    "relationship_timing_patterns",
+}
+PREMIUM_REMEDY_SECTIONS = {
+    "dynamic_lucky_numbers",
+    "situational_caution_numbers",
+    "neutral_number_strategy_usage",
+    "color_strategy",
+    "energy_objects_recommendation",
+    "advanced_remedies_engine",
+}
+PREMIUM_CLOSING_SECTIONS = {
+    "business_brand_naming",
+    "signature_energy_analysis",
+    "mobile_optimization_strategy",
+    "life_strategy_recommendations",
+    "priority_action_plan",
+    "risk_alerts_and_mitigation",
+    "premium_summary_narrative",
+}
+PREMIUM_TEXT_NORMALIZATIONS = {
+    "unable to focous": "एकाग्रता में कठिनाई",
+    "unable to focus": "एकाग्रता में कठिनाई",
+    "unconsistent": "अनियमितता",
+    "focous": "फोकस",
+    "confindence": "आत्म-विश्वास",
+    "confidance": "आत्म-विश्वास",
+    "decesion": "निर्णय",
+    "strees": "तनाव",
+    "study": "अध्ययन",
+    "business": "व्यवसाय",
+    "career": "करियर",
+    "communication": "संप्रेषण",
+    "confidence": "आत्म-विश्वास",
+    "consistency": "निरंतरता",
+    "focus": "फोकस",
+    "general_alignment": "जीवन दिशा",
+}
+
+
+def _normalize_premium_text(value: Any, fallback: str) -> str:
+    text = _safe_text(value).lower()
+    if not text:
+        return fallback
+    for source, target in PREMIUM_TEXT_NORMALIZATIONS.items():
+        text = text.replace(source, target)
+    text = re.sub(r"[^\w\s\u0900-\u097F-]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip(" ,|/-")
+    return text or fallback
+
+
+def _anti_repetition_word_filter(text: Any, seed: str = "") -> str:
+    cleaned = _safe_text(text)
+    if not cleaned:
+        return cleaned
+    seed_value = sum(ord(ch) for ch in _safe_text(seed)) or len(cleaned)
+    replacements = {
+        "जीवन दिशा": ("जीवन की राह", "जीवन का रुख", "आगे बढ़ने की राह"),
+        "inनिरंतरता": ("लगातार अभ्यास", "बनी रहने वाली लय"),
+        "निरंतरता": ("लगातार अभ्यास", "बनी रहने वाली लय", "सतत अभ्यास"),
+        "संतुलन": ("तालमेल", "संतुलित ढंग", "समंजस लय"),
+        "प्रतिक्रिया": ("जवाबी ढंग", "उत्तर-शैली", "जवाब देने का ढर्रा"),
+    }
+    for needle, variants in replacements.items():
+        if needle in cleaned:
+            cleaned = cleaned.replace(needle, variants[seed_value % len(variants)])
+    return cleaned
+
+
+def _premium_signal_snapshot(numerology_values: Dict[str, Any]) -> Dict[str, Any]:
+    pyth = numerology_values.get("pythagorean") or {}
+    chaldean = numerology_values.get("chaldean") or {}
+    mobile = numerology_values.get("mobile_analysis") or {}
+    return {
+        "birth": pyth.get("birth_number"),
+        "life_path": pyth.get("life_path_number"),
+        "name": chaldean.get("name_number"),
+        "mobile": mobile.get("mobile_vibration"),
+    }
+
+
+def _premium_group_key(section_key: str) -> str:
+    if section_key in PREMIUM_NAME_SECTIONS:
+        return "name"
+    if section_key in PREMIUM_MOBILE_SECTIONS:
+        return "mobile"
+    if section_key in PREMIUM_ALIGNMENT_SECTIONS:
+        return "alignment"
+    if section_key in PREMIUM_TIMING_SECTIONS:
+        return "timing"
+    if section_key in PREMIUM_REMEDY_SECTIONS:
+        return "remedy"
+    if section_key in PREMIUM_CLOSING_SECTIONS:
+        return "closing"
+    return "core"
+
+
+def _premium_context_label(raw_value: Any, default: str) -> str:
+    text = _anti_repetition_word_filter(_normalize_premium_text(raw_value, default), _safe_text(raw_value))
+    normalized = str(raw_value or "").strip().lower().replace("_", " ")
+    compact = " ".join(normalized.split())
+    if not compact:
+        return text
+    if ("sport" in compact or "sports" in compact or "cricket" in compact) and (
+        "discipline" in compact or "performance" in compact or "match" in compact
+    ):
+        return "खेल अनुशासन और प्रदर्शन"
+    if "sport" in compact or "sports" in compact or "cricket" in compact:
+        return "खेल-प्रदर्शन"
+    if "travalling" in compact or "travelling" in compact or "traveling" in compact:
+        return "यात्रा-संबंधी अस्थिरता"
+    if compact == "travel":
+        return "यात्रा"
+    if "cricket" in compact:
+        return "खेल-प्रदर्शन"
+    if "scale business" in compact and "cashflow" in compact:
+        return "बिना नकदी दबाव के व्यवसाय विस्तार"
+    if "business expansion" in compact and "cashflow" in compact:
+        return "स्थिर नकदी प्रवाह के साथ व्यवसाय विस्तार"
+    if compact == "career growth" or "career growth" in compact:
+        return "करियर प्रगति"
+    if compact == "business":
+        return "व्यवसाय वृद्धि"
+    if compact == "wealth" or "money" in compact:
+        return "वित्तीय प्रवाह"
+    if compact == "relationship":
+        return "संबंध तालमेल"
+    if compact == "health":
+        return "स्वास्थ्य देखभाल"
+    if compact == "study" or "education" in compact or "exam" in compact:
+        return "अध्ययन प्रगति"
+    return text
+
+
+def _premium_enterprise_body_blocks(
     section_key: str,
     numerology_values: Dict[str, Any],
     normalized_input: Dict[str, Any],
     derived_scores: Dict[str, Any],
 ) -> Tuple[str, str, str]:
-    pyth = numerology_values.get("pythagorean") or {}
-    chaldean = numerology_values.get("chaldean") or {}
-    mobile = numerology_values.get("mobile_analysis") or {}
-    birth = pyth.get("birth_number")
-    life_path = pyth.get("life_path_number")
-    name_num = chaldean.get("name_number")
-    mobile_num = mobile.get("mobile_vibration")
-
-    label = "संयोजन"
-    num = birth
-    key_lower = section_key.lower()
-    if "mulank" in key_lower:
-        label, num = "मूलांक", birth
-    elif "bhagyank" in key_lower or "destiny" in key_lower:
-        label, num = "भाग्यांक", life_path
-    elif "name" in key_lower or "signature" in key_lower or "brand" in key_lower:
-        label, num = "नाम अंक", name_num
-    elif "mobile" in key_lower:
-        label, num = "मोबाइल कंपन", mobile_num
-
-    strength_trait, risk_trait, action_trait = _premium_number_trait(num if isinstance(num, int) else None)
-    focus = _safe_text(normalized_input.get("currentProblem") or normalized_input.get("focusArea") or "निष्पादन")
-
-    templates = [
-        (
-            f"{label} {num or ''} की ऊर्जा {strength_trait} को मजबूत करती है।",
-            f"{risk_trait} बढ़ने पर {focus} में असंतुलन आ सकता है।",
-            f"{action_trait} अधारित 21-दिवसीय रुटीन रखें और साप्ताहिक रिव्यू करें।",
+    signals = _premium_signal_snapshot(numerology_values)
+    challenge = _anti_repetition_word_filter(
+        _premium_context_label(
+            normalized_input.get("currentProblem") or normalized_input.get("focusArea"),
+            "मुख्य चुनौती"
         ),
-        (
-            f"{label} {num or ''} आपके चरित्र में {strength_trait} का स्थिर सहारा देता है।",
-            f"यदि {risk_trait} बढे, तो निर्णय लय विखर सकता है।",
-            f"{focus} के लिए {action_trait} के 2 छोटे कदम तैय करके रोजाना निभाएँ।",
+        f"{section_key}:challenge",
+    )
+    goal = _anti_repetition_word_filter(
+        _premium_context_label(
+            normalized_input.get("primaryGoal") or normalized_input.get("goal") or normalized_input.get("focusArea"),
+            "वर्तमान लक्ष्य"
         ),
-        (
-            f"{label} {num or ''} प्रोफ़ाइल में {strength_trait} आपका प्रमुख लीवर है।",
-            f"{risk_trait} के कारण समय-बध्द कार्य प्रभावित हो सकते हैं।",
-            f"{action_trait} के साथ स्पष्ट टास्क स्लॉट बनाकर {focus} को ट्रैक करें।",
-        ),
-    ]
+        f"{section_key}:goal",
+    )
+    name_num = signals.get("name") or "-"
+    birth = signals.get("birth") or "-"
+    life_path = signals.get("life_path") or "-"
+    mobile_num = signals.get("mobile") or "-"
+    income = _safe_text(normalized_input.get("incomeRangeMonthly") or "अस्पष्ट आय-सीमा")
+    debt = _safe_text(normalized_input.get("debtRange") or "अस्पष्ट देनदारी")
+    occupation = _safe_text(normalized_input.get("industry") or normalized_input.get("occupation") or "कार्य-क्षेत्र")
+    relationship_status = _safe_text(normalized_input.get("relationshipStatus") or "वर्तमान संबंध स्थिति")
+    study_mode = any(token in f"{challenge} {goal}" for token in ["अध्ययन", "पढ़ाई", "फोकस", "एकाग्रता", "परीक्षा"])
+    discipline_issue = _anti_repetition_word_filter(
+        "रोज़ की लय टूटना" if study_mode else f"{challenge} में अनुशासन की दरार",
+        f"{section_key}:discipline",
+    )
+    focus_issue = _anti_repetition_word_filter(
+        "ध्यान का बिखरना" if study_mode else f"{challenge} में ध्यान का विचलन",
+        f"{section_key}:focus",
+    )
+    consistency_issue = _anti_repetition_word_filter(
+        "बीच में रुक जाना" if study_mode else f"{challenge} में बनी रहने वाली लय का टूटना",
+        f"{section_key}:consistency",
+    )
+    decision_issue = _anti_repetition_word_filter(
+        "अंतिम निर्णय को टाल देना" if study_mode else f"{challenge} में निर्णय का अटकना",
+        f"{section_key}:decision",
+    )
 
-    if "alignment" in key_lower or "score" in key_lower or "matrix" in key_lower:
-        label_text = _alignment_label_premium(name_num if isinstance(name_num, int) else None, mobile_num if isinstance(mobile_num, int) else None)
-        strength = f"नाम अंक {name_num or '-'} और मोबाइल कंपन {mobile_num or '-'} में {label_text} दिखता है।"
-        risk = "अलग-अलग उपयोग रिदम से सामंजस्य कमजोर पड़ सकता है।"
-        action = "पहचान और संचार की टाइमिंग एक जैसी रखकर सामंजस्य बढ़ाएँ।"
-        return strength, risk, action
+    if section_key == "full_identity_profile":
+        return (
+            f"पहचान का आधार केवल नाम और जन्म-तिथि नहीं, बल्कि वह सार्वजनिक रूप है जिससे लोग आपको {goal} के संदर्भ में पढ़ते हैं।",
+            "बिखरे हुए परिचय, अलग-अलग काम-कथा और अस्थिर प्राथमिकता ऐसे संकेत बनाते हैं जिनसे भरोसा बनने से पहले संदेह बन जाता है।",
+            "एक वाक्य का स्थिर परिचय लिखिए जिसमें भूमिका, वर्तमान लक्ष्य और ठोस परिणाम शामिल हों; अगले सात दिनों तक वही परिचय हर जगह उपयोग करें।",
+        )
+    if False and section_key == "core_numbers":
+        return (
+            "मुख्य अंकों को व्यवहारिक नक्शे की तरह पढ़ना ज्यादा उपयोगी है: प्रवृत्ति, निर्णय-गति, पहचान का टोन और प्रतिक्रिया की चाल साथ कैसे काम कर रहे हैं।",
+            f"भीतर का स्वभाव धैर्य माँगे और दिनचर्या जल्दी पर चले, तो {challenge} अधूरे फैसलों और अनावश्यक थकान के रूप में बार-बार सामने आता है।",
+            "पैसा, काम, संबंध और स्वास्थ्य में से जिस क्षेत्र में निर्णय सबसे अधिक उलझा है, पहले उसी को इस अंक-संरचना की कसौटी पर जाँचिए।",
+        )
+    if False and section_key == "advanced_name_numerology":
+        return (
+            f"नाम अंक {name_num} यह संकेत देता है कि आपकी बात वजन लेकर पहुँचती है या केवल उपस्थिति दर्ज कराती है।",
+            f"फीस तय करने, प्रस्ताव भेजने या वरिष्ठ से भूमिका माँगने के समय शब्दों का ढाँचा बहुत कुछ तय करता है; लंबी सफाई {challenge} को और बढ़ाती है।",
+            "अगली पेशेवर बातचीत में तीन बिंदु ही रखें: आप क्या करते हैं, क्या परिणाम देते हैं, और अभी क्या चाह रहे हैं।",
+        )
+    if False and section_key == "karmic_name_analysis":
+        return (
+            "यह पेज उस दोहराते पैटर्न को पकड़ता है जिसमें अवसर आते ही पहला भाव संकोच, सफाई या आत्म-संदेह की ओर झुकता है।",
+            "यही ढंग कम दाम पर काम स्वीकारने, सही समय पर आवाज़ न उठाने, या आधे मन से निर्णय लेने की आदत बना सकता है।",
+            "पिछली तीन ऐसी स्थितियाँ लिखें जहाँ आपने शुरुआत में खुद को छोटा पेश किया; उनमें सबसे सामान्य वाक्य पहचानिए और उसे हटाइए।",
+        )
+    if False and section_key == "planetary_name_support_mapping":
+        return (
+            "नाम में सहायक ग्रह-धारा यह बताती है कि आपकी प्रभावशाली ऊर्जा किस मंच पर सबसे अधिक उपयोगी है।",
+            f"किसी की ताकत समझाने में होती है, किसी की व्यवस्थित करने में, किसी की मनाने में; गलत जगह वही शक्ति खर्च हो जाए तो {goal} पीछे छूट जाता है।",
+            f"दिन का सबसे तेज मानसिक स्लॉट चुनिए और उसे केवल {goal} से जुड़े उच्च-मूल्य काम के लिए आरक्षित कीजिए।",
+        )
+    if False and section_key == "multi_name_correction_options":
+        return (
+            "नाम को एक स्थिर वस्तु नहीं, तीन उपयोग-क्षेत्रों के रूप में देखना अधिक व्यावहारिक है: निजी, पेशेवर और डिजिटल पहचान।",
+            f"घर में सहज लगने वाला रूप क्लाइंट, बैंक, अनुबंध या वेबसाइट पर कमज़ोर प्रभाव दे सकता है; ऐसे मिसमैच से {challenge} के समय भरोसा टूटता है।",
+            "एक तालिका बनाइए: कहाँ छोटा नाम, कहाँ पूरा नाम, और कहाँ एकल पेशेवर रूप इस्तेमाल होगा; फिर उसे सभी चैनलों पर लागू करें।",
+        )
+    if False and section_key == "name_optimization_scoring":
+        return (
+            "यह स्कोर मूल्यांकन-पत्र की तरह काम करता है: नाम याद रहता है या नहीं, औपचारिक लगता है या नहीं, और सही मूल्य-संकेत देता है या नहीं।",
+            "कई बार पहचान बहुत मुलायम होने के कारण व्यक्ति विश्वसनीय कम और उपलब्ध अधिक दिखता है; मेहनत बनी रहती है लेकिन परिणाम की कीमत गिर जाती है।",
+            "रिज़्यूमे, ईमेल हस्ताक्षर और भुगतान प्रोफ़ाइल को साथ रखकर देखिए; तीनों में नाम-रूप अलग है तो पहले वही सुधारें।",
+        )
+    if False and section_key == "prefix_suffix_advanced_logic":
+        return (
+            "प्रिफिक्स और सुफिक्स सामाजिक तापमान सेट करते हैं: आप दूरी, सम्मान, बराबरी या आश्रय में से क्या संकेत दे रहे हैं।",
+            "बहुत परिचित टोन कई पेशेवर स्थितियों में आपको निर्णयकर्ता नहीं, बल्कि अनुरोधकर्ता की तरह दिखा सकता है; यह असर पैसा और भूमिका-वार्ता में महँगा पड़ता है।",
+            "जहाँ अधिकार, भुगतान या अनुबंध जुड़ा हो वहाँ नाम का छोटा, साफ़ और एकरूप रूप रखें; अतिरिक्त जोड़ केवल तभी रखें जब वे दर्जा बढ़ाएँ।",
+        )
+    if False and section_key == "mobile_numerology_advanced":
+        return (
+            f"मोबाइल कंपन {mobile_num} आपके प्रतिक्रिया-तंत्र का छिपा हुआ केंद्र है; यही जगह {challenge} को तेज़ या नियंत्रित करती है।",
+            f"सुबह की पहली प्रतिक्रियाएँ दूसरों की माँगों से भर जाएँ तो दिन अपनी प्राथमिकता पर नहीं चलता और {goal} फिर शाम तक टलता रहता है।",
+            "सुबह के पहले 45 मिनट और रात के आखिरी 30 मिनट को अनुत्तरित क्षेत्र घोषित करें; उसी अवधि में केवल योजना, लेखन या समीक्षा करें।",
+        )
+    if False and section_key == "mobile_digit_micro_analysis":
+        return (
+            "यहाँ हर अंक को आदत की सूक्ष्म इकाई माना गया है: कौन-सी चीज़ जल्दी छेड़ती है, कौन-सी टालती है, और कौन-सी बीच में ध्यान तोड़ देती है।",
+            f"काम के बीच अचानक ऐप बदलना, नोटिफिकेशन पर तुरंत झुकना और आधे उत्तर छोड़ना समय की नहीं, ट्रिगर-आधारित प्रतिक्रिया की समस्या है; यही {challenge} को रोज़ का रूप देती है।",
+            "तीन दिन की ट्रिगर-डायरी बनाइए: किस ऐप, किस समय और किस प्रकार के संदेश के बाद मुख्य काम टूटा; वही आपका असली सुधार-बिंदु है।",
+        )
+    if False and section_key == "mobile_energy_forecasting":
+        return (
+            "यह पूर्वानुमान बताता है कि आने वाले दिनों में डिजिटल प्रतिक्रिया आपकी गति बनाएगी या गलत मोड़ देगी।",
+            f"महत्वपूर्ण संदेश, भुगतान लिंक, इंटरव्यू कॉल, और संबंध-स्पष्टीकरण जैसे छोटे बटन भी इस समय सीधे {goal} को प्रभावित करेंगे।",
+            "अगले 21 दिनों तक कोई भी निर्णायक संदेश पहले प्रारूप में लिखें, फिर 20 मिनट बाद दोबारा पढ़कर ही भेजें।",
+        )
+    if False and section_key == "name_mobile_alignment":
+        return (
+            "यह मेल आपकी घोषित पहचान और वास्तविक संचार-व्यवहार के बीच की सच्चाई सामने लाता है।",
+            "बाहर से सक्षम दिखना आसान है; असली परख जवाब देने की गति, संदेश का स्वर, और छोटे वादों के पालन में होती है।",
+            "प्रोफ़ाइल फोटो, डिस्प्ले नाम और जवाब देने की औसत समय-सीमा को एकरूप बनाइए; असंगति दिखे तो पहले उसी को ठीक करें।",
+        )
+    if False and section_key == "dob_name_alignment":
+        return (
+            "भीतर की प्रकृति और बाहर की प्रस्तुति जब अलग-अलग दिशाओं में चलती है, तब व्यक्ति सही अवसर भी गलत भूमिका में ले लेता है।",
+            f"यही कारण है कि कई लोग काम में सक्षम होते हुए भी स्वयं को ऐसे ढाँचे में फँसा लेते हैं जो {goal} से मेल नहीं खाता; वे स्वीकार्य दिखते हैं, प्रभावी नहीं।",
+            "दो सूचियाँ बनाइए: मैं स्वाभाविक रूप से कैसा हूँ, और लोग मुझे कैसे पढ़ते हैं; सबसे बड़ा अंतर जहाँ हो, अगला बदलाव वहीं करें।",
+        )
+    if False and section_key == "dob_mobile_alignment":
+        return (
+            "जन्मजात लय और तात्कालिक प्रतिक्रिया-तंत्र का टकराव अक्सर निर्णय की गुणवत्ता गिराता है।",
+            f"सोचकर चलने वाला स्वभाव जब फ़ोन की त्वरित आदतों में फँसता है, तो खरीद, जवाब, सहमति और टालमटोल सब तेज़ हो जाते हैं; तब {challenge} नीयत से नहीं, वातावरण से बनता है।",
+            "किसी भी बड़े फैसले से पहले पाँच मिनट का ऑफलाइन नोट लिखें: तथ्य, खर्च, लाभ और जोखिम।",
+        )
+    if False and section_key == "full_system_alignment_score":
+        return (
+            f"यह स्कोर बताता है कि आपकी पहचान, आदत, निर्णय और बाहरी भूमिका मिलकर {goal} को आगे धकेल रहे हैं या एक-दूसरे से रगड़ खा रहे हैं।",
+            "घर्षण का संकेत साफ़ होता है: मेहनत हो रही है पर रूपांतरण नहीं, अवसर मिल रहे हैं पर ठहराव नहीं, संबंध बनते हैं पर टिकते नहीं।",
+            "एक सप्ताह तक केवल उस क्षेत्र को देखें जहाँ सबसे अधिक थकान बन रही है; उसी जगह प्रक्रिया बदलें, बाकी चीज़ें फिलहाल यथावत रखें।",
+        )
+    if False and section_key == "strength_vs_risk_matrix":
+        return (
+            "हर ताकत का एक उल्टा चेहरा भी होता है; यही पेज उस मोड़ को पकड़ता है जहाँ गुण जोखिम में बदलता है।",
+            "तेज़ निर्णय अवसर दिला सकता है पर उधार में नुकसान कर सकता है, विनम्रता संबंध बचा सकती है पर फीस घटा सकती है, और भावनात्मक उपलब्धता सीमाएँ तोड़ सकती है।",
+            "अपनी सबसे बड़ी ताकत लिखिए और उसके सामने वह परिस्थिति जोड़िए जहाँ वही चीज़ आपको घाटे में ले जाती है; वही आपका नियंत्रण-बिंदु है।",
+        )
+    if False and section_key == "life_area_scores":
+        return (
+            "यह पेज जीवन को बजट-पत्रक की तरह पढ़ता है: ऊर्जा कहाँ लग रही है, समय कहाँ रिस रहा है और परिणाम किस हिस्से में ठहर रहे हैं।",
+            f"{challenge} का मूल कारण हमेशा कमी नहीं होता; कई बार पैसा बिखरे खर्च में, करियर गलत दिशा में, और संबंध अनुचित समय की बातचीत में खो जाते हैं।",
+            "पिछले 14 दिनों के खर्च, अधूरे काम और टले फैसलों की तीन सूचियाँ बनाइए; सबसे लंबी सूची वाला क्षेत्र अभी आपकी प्राथमिक मरम्मत है।",
+        )
+    if False and section_key == "mulank_deep_analysis":
+        return (
+            f"मूलांक {birth} आपके काम करने के ढंग का आंतरिक इंजन दिखाता है: आप शुरुआत में तेज़ हैं, टिकाव में मजबूत हैं, या समापन में बेहतर हैं।",
+            f"जहाँ जिम्मेदारी तुरंत ले ली जाती है लेकिन काम बंद करने में देर होती है, वहाँ {challenge} मेहनत के बावजूद बना रहता है क्योंकि प्राथमिकता-क्रम लगातार बदलता है।",
+            "अगले सात दिनों तक दिन का पहला ठोस काम 25 मिनट में पूरा करें; दूसरा काम तभी शुरू करें जब पहला पूरी तरह बंद हो जाए।",
+        )
+    if False and section_key == "upcoming_transit_highlights":
+        return (
+            "आगामी गोचर को बड़ी घटना की तरह नहीं, छोटे मोड़ों की श्रृंखला की तरह पढ़ना ज़रूरी है।",
+            f"भुगतान, बातचीत, यात्रा, फ़ॉलोअप और दस्तावेज़ जैसे छोटे मोड़ मिलकर {goal} की दिशा बदलते हैं; अलग-अलग घटना मानने पर असली ट्रेंड छूट जाता है।",
+            "अगले 30 दिनों के लिए तीन अलर्ट लिखें: किस तारीख़ पर सावधानी, किस सप्ताह पर विस्तार, और किस दिन पर पुनर्विचार।",
+        )
+    if False and section_key == "personal_year_analysis":
+        return (
+            "व्यक्तिगत वर्ष इस प्रश्न का उत्तर देता है कि यह समय विस्तार का है, मरम्मत का, समापन का या पुनर्रचना का।",
+            f"साल की माँग मरम्मत की हो और व्यक्ति आक्रामक विस्तार पर उतर जाए, तो {goal} की गति थकान में बदल जाती है।",
+            "इस वर्ष के लिए एक केंद्रीय वाक्य चुनिए और हर बड़े निर्णय से पहले पूछिए: यह कदम उस वाक्य के पक्ष में है या विरोध में।",
+        )
+    if section_key == "monthly_cycle_analysis":
+        return (
+            "मासिक चक्र पूरे महीने को एक समान नहीं मानता; हर सप्ताह का काम अलग होना चाहिए।",
+            "तैयारी, निष्पादन, समीक्षा और समापन को एक ही सप्ताह में ठूँस देने पर महीना अस्थिर लगता है; असली चूक समय-डिज़ाइन की होती है।",
+            "पहला सप्ताह तैयारी, दूसरा निष्पादन, तीसरा समीक्षा और चौथा समापन के नाम करें; इस क्रम से महीने का दबाव तुरंत घटेगा।",
+        )
+    if section_key == "critical_decision_windows":
+        return (
+            "यह खंड सही निर्णय से पहले सही क्षण की माँग करता है।",
+            "नौकरी छोड़ना, साझेदारी करना, बड़ा उधार लेना, रिश्ता तय करना या खर्च बढ़ाना जैसी चीज़ें गलत समय पर सही लग सकती हैं; बाद में वही बोझ बनती हैं।",
+            "बड़ा निर्णय तभी लें जब नकदी स्थिति, वैकल्पिक रास्ता और अगले 30 दिन की मानसिक स्थिरता तीनों स्पष्ट हों।",
+        )
+    if section_key == "wealth_cycle_analysis":
+        return (
+            f"धन का प्रश्न केवल आय {income} का नहीं, खर्च की चाल और निर्णय की देरी का भी है; देनदारी {debt} इसे और साफ़ कर देती है।",
+            "रिसाव अक्सर छोटी खरीद, रिश्तेदारी दबाव, तुलना किए बिना भुगतान, और शर्म के कारण देर से की गई वित्तीय बातचीत से बनता है।",
+            "अगले महीने तीन कॉलम रखें: आवश्यक खर्च, भावनात्मक खर्च और टाले गए वित्तीय निर्णय; इसी रिकॉर्ड से असली नकदी-पैटर्न दिखेगा।",
+        )
+    if section_key == "career_growth_timeline":
+        return (
+            f"{occupation} में प्रगति एक सीधी रेखा नहीं बल्कि चरणों का क्रम है: तैयारी, दृश्यता, सौदेबाज़ी और स्थिरता।",
+            "मेहनत होते हुए भी परिणाम न बढ़ें तो योग्यता पर शक होने लगता है; कई बार समस्या यह होती है कि व्यक्ति गलत चरण में गलत अपेक्षा लेकर चल रहा होता है।",
+            "अगले 90 दिनों को तीन हिस्सों में बाँटें: कौशल-अपडेट, दृश्यता/नेटवर्क और निर्णायक बातचीत; हर हिस्से का एक मापनीय परिणाम तय करें।",
+        )
+    if section_key == "relationship_timing_patterns":
+        return (
+            f"संबंधों में समय का व्याकरण उतना ही महत्वपूर्ण है जितनी भावना, खासकर जब वर्तमान स्थिति {relationship_status} जैसी नाज़ुक हो।",
+            "सही बात भी गलत समय पर आरोप जैसी लगती है; कई रिश्ते कथन से नहीं, उसके समय-चयन से बिगड़ते हैं।",
+            "गंभीर बातचीत के लिए थका हुआ समय, देर रात और पैसे के तनाव वाला दिन टालें; शांत दिन और खुली समय-सीमा चुनें।",
+        )
+    if False and section_key == "dynamic_lucky_numbers":
+        return (
+            "शुभ अंक यहाँ अंधविश्वास नहीं, व्यवहार-आधारित संकेतक हैं।",
+            f"कुछ दिन और संयोजन आपको तेज़, साफ़ और संगठित रखते हैं; वही {goal} के लिए सही कामों पर इस्तेमाल करने चाहिए, न कि हर छोटी बात पर।",
+            "पिछले दस सफल दिनों की तारीखें लिखें और उनमें दोहराए अंकों को अगले महत्त्वपूर्ण कामों, भुगतान या मीटिंग स्लॉट से जोड़ें।",
+        )
+    if False and section_key == "situational_caution_numbers":
+        return (
+            "सावधानी अंक यह बताते हैं कि किन संयोजनों के आसपास आपकी गलती की संभावना बढ़ जाती है।",
+            "कुछ तारीख़ें, रकमें या क्रम ऐसी आदतें जगा देते हैं जिनमें जल्द खरीद, चुप्पी, टालमटोल या अनियोजित प्रतिक्रिया बढ़ती है।",
+            "उन दिनों को चिन्हित करें जिनके बाद पछतावा हुआ; आगे वही दिन बड़े खर्च, हस्ताक्षर और भावनात्मक जवाब से दूर रखें।",
+        )
+    if False and section_key == "neutral_number_strategy_usage":
+        return (
+            "तटस्थ अंक सुरक्षित मोड की तरह काम करते हैं; इनका काम जीत नहीं, स्थिरता देना है।",
+            "मन बिखरा हो, नकदी दबाव में हो, या निर्णय का भरोसा कम हो, तब तेज़ अवसरों के पीछे भागने से बेहतर है तटस्थ संयोजन पर सामान्य काम निपटाना।",
+            "रूटीन बिल, दस्तावेज़ अपलोड, आवेदन-प्रारूप और शांत प्रगति वाले काम इन्हीं तटस्थ दिनों पर रखिए।",
+        )
+    if False and section_key == "color_strategy":
+        return (
+            "रंग केवल सजावट नहीं, ध्यान की दिशा और मनोवैज्ञानिक तापमान सेट करने वाला वातावरण हैं।",
+            f"बहुत तीखा दृश्य-शोर निर्णय को आवेगपूर्ण और ध्यान को बिखरा बना सकता है; तब {challenge} रोज़ के माहौल से ही बार-बार सक्रिय होता है।",
+            "जहाँ बजट, आवेदन, पढ़ाई या समीक्षा होती है वहाँ दो शांत रंग तय करें और बाकी दृश्य शोर हटाएँ।",
+        )
+    if False and section_key == "energy_objects_recommendation":
+        return (
+            "सहायक वस्तुएँ तब उपयोगी बनती हैं जब वे व्यवहार-एंकर की तरह काम करें, सजावट की तरह नहीं।",
+            "वॉलेट का एक टोकन अनियोजित खर्च रोक सकता है, डेस्क की एक वस्तु ध्यान लौटाने का संकेत बन सकती है, और हाथ का बैंड देर रात की आवेगपूर्ण प्रतिक्रिया रोक सकता है।",
+            "एक ही वस्तु चुनें और उसके साथ स्पष्ट नियम बाँधें: उसे देखते ही या छूते ही कौन-सी क्रिया रोकनी या शुरू करनी है।",
+        )
+    if False and section_key == "advanced_remedies_engine":
+        return (
+            "उपाय चुनना एक निदान-प्रक्रिया है; हर समस्या का जवाब एक ही प्रतीक, रंग या संख्या नहीं हो सकती।",
+            f"जहाँ पैसा अटक रहा हो वहाँ खर्च-संरचना चाहिए, जहाँ करियर अटका हो वहाँ दृश्यता और बातचीत, जहाँ अध्ययन ढीला हो वहाँ समय-ब्लॉक, और जहाँ निर्णय अटकें वहाँ निश्चित सीमा चाहिए; {challenge} को पहले सही श्रेणी में रखना जरूरी है।",
+            "अगले सात दिनों के लिए केवल एक मापनीय उपाय चुनें और रोज़ रात उसकी प्रगति लिखें; बिना माप का उपाय केवल इरादा रह जाता है।",
+        )
+    if section_key == "business_brand_naming":
+        return (
+            f"व्यवसाय या आय-वृद्धि की दिशा में नाम पहला फ़िल्टर है; यही तय करता है कि ग्राहक आपको सस्ता, अस्पष्ट या विश्वसनीय किस रूप में पढ़ेगा।",
+            "अच्छा नाम आध्यात्मिकता से पहले स्पष्टता, उच्चारण, याद रहना और सही मूल्य-संकेत देता है; ब्रांडिंग की पहली हार अक्सर यहीं होती है।",
+            "तीन नाम विकल्प लिखें और जाँचें: क्या फोन पर साफ बोला जाता है, क्या भुगतान लिंक पर भरोसेमंद लगता है, और क्या सेवा-स्तर का संकेत देता है।",
+        )
+    if section_key == "signature_energy_analysis":
+        return (
+            "हस्ताक्षर काग़ज़ पर लिखा गया व्यवहार है; यह बताता है कि निर्णय लेते समय आपका हाथ आत्मविश्वासी है, जल्दबाज़ है या दबा हुआ है।",
+            "बहुत बदलता हस्ताक्षर, टूटता अंत, या अत्यधिक छोटा रूप कई बार उसी हिचक को दर्शाता है जो कॉन्ट्रैक्ट, भुगतान या प्रतिबद्धता के समय दिखती है।",
+            "एक स्थिर हस्ताक्षर-रूप चुनकर 21 बार अभ्यास करें; लक्ष्य सुंदरता नहीं, निर्णय की निरंतरता है।",
+        )
+    if section_key == "mobile_optimization_strategy":
+        return (
+            "मोबाइल उपयोग की रणनीति वास्तव में ध्यान-प्रबंधन की रणनीति है।",
+            f"हर नोटिफिकेशन पर प्रतिक्रिया देना आपको अपने एजेंडा से हटाकर दूसरों की तात्कालिकता पर ले जाता है; वहीं से {challenge} रोज़ के व्यवहार में जड़ पकड़ता है।",
+            "तीन नियम अभी लागू करें: कॉल-बैक के तय स्लॉट, खरीद/पेमेंट से पहले 15 मिनट का ठहराव, और काम के समय फ़ोन को उल्टा रखकर दूर रखना।",
+        )
+    if section_key == "life_strategy_recommendations":
+        return (
+            f"{goal} पाने का रास्ता सब कुछ एक साथ सुधारना नहीं, सही क्रम तय करना है।",
+            "बहुत लोग महत्वाकांक्षा को योजना समझ लेते हैं; वे खर्च-सुधार से पहले आय-वृद्धि, कौशल से पहले वेतन-वार्ता, या दिनचर्या से पहले बड़े वादे शुरू कर देते हैं।",
+            "इस महीने के लिए केवल एक प्राथमिक मोर्चा चुनिए और बाक़ी सभी कामों को उसी प्राथमिकता के बाद क्रम में रखिए।",
+        )
+    if section_key == "priority_action_plan":
+        return (
+            "यह पेज विचारों को अगले सात दिनों की चाल में बदलने के लिए है।",
+            f"जो काम सबसे अधिक रिसाव रोकता है वही पहले आना चाहिए: खर्च-लॉग, आवेदन-सूची, अध्ययन-सत्र, नियंत्रित बातचीत या फ़ॉलोअप ट्रैकर; क्रम गलत हुआ तो मेहनत बिखरेगी।",
+            "हर शाम एक पंक्ति लिखें: आज कौन-सा कदम पूरा हुआ और किस बहाने ने गति रोकी; उसी नोट से अगले दिन की शुरुआत करें।",
+        )
+    if section_key == "risk_alerts_and_mitigation":
+        return (
+            f"सबसे बड़ा जोखिम वह बिंदु है जहाँ {challenge} भावनात्मक आवेग लेकर व्यावहारिक गलती बन जाता है।",
+            "धन में यह बिना हिसाब खर्च, करियर में बिना तैयारी हाँ, संबंध में गलत समय की बातचीत, और पढ़ाई में टालमटोल की श्रृंखला बन सकता है।",
+            "तीन पूर्व-नियम लिखें: खर्च से पहले 10 मिनट रुकना, निर्णय से पहले एक कॉल करना, और उत्तर से पहले छोटा प्रारूप तैयार करना।",
+        )
+    if section_key == "premium_summary_narrative":
+        return (
+            f"इस रिपोर्ट की मुख्य बात यह नहीं कि आपके पास क्षमता है या नहीं, बल्कि यह कि {goal} तक पहुँचने के लिए किस व्यवहार को रोकना और किसे स्थिर करना होगा।",
+            f"मूलांक {birth}, भाग्यांक {life_path}, नाम अंक {name_num} और मोबाइल कंपन {mobile_num} मिलकर यही दिखाते हैं कि प्रगति की रुकावट अधिकतर बिखरी प्रतिक्रिया, गलत समय और अधूरे समापन से बनती है।",
+            "अगले 21 दिनों के लिए एक ही परिवर्तन चुनें और उसे रोज़ ट्रैक करें; प्रीमियम बढ़त ज्ञान की मात्रा से नहीं, लागू किए गए अनुशासन से बनती है।",
+        )
 
-    index = sum(ord(ch) for ch in section_key) % len(templates)
-    return templates[index]
-
+    if section_key == "advanced_name_numerology":
+        return (
+            f"नाम अंक {name_num} यह तय करता है कि {goal} की बात करते समय आप प्रभावशाली दिखेंगे या केवल इच्छुक लगेंगे।",
+            f"करियर इंटरव्यू, क्लाइंट पिच या फीस नेगोशिएशन जैसे मौकों पर यही कंपन आपकी भाषा को भरोसेमंद या जरूरत से ज़्यादा समझाने वाला बना सकता है।",
+            f"अगले परिचय-वाक्य में केवल भूमिका, परिणाम और उद्देश्य रखें; {challenge} का लंबा बचाव आपकी पकड़ कमजोर दिखाता है।",
+        )
+    if section_key == "karmic_name_analysis":
+        return (
+            f"यहाँ मुद्दा बाहरी छवि नहीं, वह पुराना प्रतिक्रिया-ढंग है जो {challenge} आते ही सक्रिय हो जाता है।",
+            f"यदि हर नए अवसर पर आप पहले खुद को कम करके पेश करते हैं, तो यही पैटर्न कम दाम, छोटी भूमिका या आधा निर्णय चुनने की आदत बना सकता है।",
+            f"पहले तीन वाक्यों की स्वयं-जाँच करें: उपलब्धि, सफाई या अनुमति; जो भी बार-बार आता है, वही सुधार का केंद्र है।",
+        )
+    if section_key == "planetary_name_support_mapping":
+        return (
+            f"नाम में सहायक ऊर्जा तभी उपयोगी है जब {goal} को सही मंच मिले; गलत जगह पर वही शक्ति घरेलू उलझनों में खर्च हो जाती है।",
+            f"यदि आपकी ताकत प्रस्तुति और संबंध-निर्माण में है, तो उसे परिवार की बहस में नहीं बल्कि क्लाइंट मीटिंग, टीम अपडेट और सौदे की बातचीत में लगना चाहिए।",
+            f"अपनी सबसे मजबूत बातचीत वाली ऊर्जा को रोज़ एक तय स्लॉट में केवल उच्च-मूल्य काम के लिए सुरक्षित रखें।",
+        )
+    if section_key == "multi_name_correction_options":
+        return (
+            f"यह पेज नाम को तीन भूमिकाओं में देखता है: घर का नाम, पेशेवर नाम और डिजिटल नाम।",
+            f"यदि {challenge} भरोसा बनाने से जुड़ा है, तो छोटा नाम अपनापन देता है; लेकिन बैंक, अनुबंध, ईमेल हस्ताक्षर और व्यवसाय प्रोफ़ाइल में वही विकल्प कम औपचारिक प्रभाव छोड़ सकता है।",
+            f"नियम बना लें: निजी बातचीत में सहज नाम, आय और अधिकार से जुड़े दस्तावेज़ों में पूरा नाम, और सार्वजनिक प्रोफ़ाइल में स्थिर एकल फॉर्म।",
+        )
+    if section_key == "name_optimization_scoring":
+        return (
+            f"यह स्कोर बताता है कि आपका नाम {goal} के लिए सहारा बन रहा है या रुकावट।",
+            f"यदि काम बार-बार शुरू होकर ठहर जाता है, तो दिक्कत हमेशा मेहनत की नहीं होती; कई बार पहचान का वही रूप कारण बनता है जिसके नीचे लोग आपको गंभीर या निर्णयक्षम नहीं पढ़ते।",
+            f"तीन जगह जाँचें: रिज़्यूमे हेडर, WhatsApp display name और भुगतान/व्यवसाय प्रोफ़ाइल; जहाँ असंगति दिखे, वहीं पहले सुधार करें।",
+        )
+    if section_key == "prefix_suffix_advanced_logic":
+        return (
+            f"नाम के आगे-पीछे जुड़ा हिस्सा छोटा दिखता है, पर वही आपकी सामाजिक दूरी और शक्ति-संकेत तय करता है।",
+            f"यदि आप प्रमोशन, फीस, विवाह-बात या निवेश-चर्चा में बहुत परिचित स्वर लेकर प्रवेश करते हैं, तो सामने वाला आपको सहयोगी से ज़्यादा आश्रित पढ़ सकता है।",
+            f"जहाँ निर्णय, पैसा या प्रतिष्ठा दाँव पर हो, वहाँ नाम को छोटा और स्पष्ट रखें; अतिरिक्त जोड़ तभी रखें जब वे अधिकार बढ़ाएँ।",
+        )
+    if section_key == "mobile_numerology_advanced":
+        return (
+            f"मोबाइल कंपन {mobile_num} आपके दिन का अदृश्य संकेत-नियंत्रक है, इसलिए {challenge} बार-बार उसी डिवाइस के पास बिगड़ सकता है जहाँ से सबसे ज्यादा प्रतिक्रिया जाती है।",
+            f"यदि सुबह उठते ही स्क्रीन, चैट और बकाया संदेश ध्यान पकड़ लेते हैं, तो निर्णय-मस्तिष्क {goal} पर नहीं बल्कि दूसरों की तात्कालिकता पर काम करने लगता है।",
+            f"पहला सुधार नंबर बदलना नहीं, सुबह की पहली 45 मिनट बिना कॉल-चैट और शाम की आखिरी 30 मिनट बिना स्क्रीन रखना है।",
+        )
+    if section_key == "mobile_digit_micro_analysis":
+        return (
+            f"इस विश्लेषण में हर अंक को व्यवहारिक आदत की तरह पढ़ा जाता है: कोई अंक तेजी बढ़ाता है, कोई अधीरता, कोई देर से जवाब, कोई बिखरा हुआ फोकस।",
+            f"यदि दिन में कई छोटे काम शुरू होकर अधूरे छूटते हैं, तो यह केवल समय प्रबंधन की नहीं बल्कि माइक्रो-रिएक्शन की समस्या है जो मोबाइल पैटर्न से तेज़ होती है।",
+            f"तीन दिन नोट करें कि किस तरह के कॉल, किस समय के संदेश और किस ऐप के बाद आपका काम टूटता है; वहीं असली सुधार-बिंदु मिलेगा।",
+        )
+    if section_key == "mobile_energy_forecasting":
+        return (
+            f"आने वाले हफ्तों में मोबाइल-आधारित निर्णय आपकी स्थिति को या तो नकदी, करियर और संवाद में व्यवस्थित करेंगे या उलझाएँगे।",
+            f"यदि {goal} नौकरी बदलना, आय बढ़ाना या संबंध साफ़ करना है, तो जल्दबाज़ी में भेजे गए संदेश, देर रात की प्रतिक्रियाएँ और बिना सोचे हाँ कहना तुरंत असर डालेंगे।",
+            f"अगले 21 दिन के लिए नियम रखें: कोई भी महत्वपूर्ण संदेश प्रारूप में लिखने के बाद 20 मिनट रुककर ही भेजें।",
+        )
+    if section_key == "name_mobile_alignment":
+        return (
+            f"यह मेल बताता है कि आपकी बोली हुई पहचान और डिजिटल उपस्थिति एक-दूसरे का समर्थन कर रही हैं या नहीं।",
+            f"कई लोग मीटिंग में सक्षम लगते हैं पर चैट, कॉल-बैक और संदेशों में बिखरे हुए दिखते हैं; ऐसे में क्लाइंट या मैनेजर आपकी क्षमता नहीं, आपकी अस्थिरता याद रखता है।",
+            f"परिचय, प्रोफ़ाइल फोटो, नाम-रूप और जवाब देने की औसत समय-सीमा एक जैसी रखिए; यही बाहरी विश्वसनीयता बनाता है।",
+        )
+    if section_key == "dob_name_alignment":
+        return (
+            f"जन्मतिथि का स्वभाव और नाम की प्रस्तुति तब टकराते हैं जब आप भीतर कुछ और चाहते हैं लेकिन बाहर कुछ और निभाते हैं।",
+            f"ऐसी स्थिति करियर में गलत भूमिका, रिश्तों में गलत अपेक्षा और पैसों में गलत वादे पैदा करती है, क्योंकि व्यक्ति अपनी असली क्षमता के बजाय स्वीकार्य दिखने वाली भूमिका चुन लेता है।",
+            f"दो कॉलम लिखें: मैं स्वाभाविक रूप से कैसा हूँ, और लोग मुझे किस रूप में देख रहे हैं; जहाँ अंतर सबसे बड़ा हो, वहीं सुधार करें।",
+        )
+    if section_key == "dob_mobile_alignment":
+        return (
+            f"यहाँ जन्मजात लय की तुलना उस प्रतिक्रिया-जीवन से होती है जो मोबाइल के जरिए रोज़ बनती है।",
+            f"यदि आपका स्वभाव सोचकर चलने का है लेकिन फोन आपको तुरंत जवाब, तुरंत खरीद और तुरंत सहमति की आदत में धकेलता है, तो गलती नीयत में नहीं बल्कि पर्यावरण में है।",
+            f"किसी भी बड़े निर्णय से पहले फोन दूर रखकर पाँच मिनट की लिखित समीक्षा करें: तथ्य, खर्च, लाभ और जोखिम।",
+        )
+    if section_key == "full_system_alignment_score":
+        return (
+            f"यह स्कोर केवल संख्या नहीं, रोज़मर्रा की थकान का अनुमान है: क्या {goal} की दिशा में बढ़ते समय चीज़ें बहती हैं या घिसटती हैं।",
+            f"यदि पैसा कमाने के बाद भी बचत नहीं बनती, इंटरव्यू मिलकर भी ऑफर नहीं आते, या संबंध शुरू होकर टिकते नहीं, तो पूरा सिस्टम अलग-अलग दिशा में खिंच रहा हो सकता है।",
+            f"जहाँ सबसे ज़्यादा घर्षण दिखे, उसी क्षेत्र में एक समय पर सिर्फ एक प्रक्रिया बदलें; कई बदलाव साथ करने से असली कारण छिप जाता है।",
+        )
+    if section_key == "strength_vs_risk_matrix":
+        return (
+            f"आपकी ताकत वही जगह है जहाँ लोग आपसे मदद मांगते हैं; आपका जोखिम वही जगह है जहाँ आप बिना सोचे अति कर देते हैं।",
+            f"करियर में तेज़ निर्णय लाभ दे सकता है, पर निवेश, उधार या संबंधों में वही प्रवृत्ति नुकसान बन सकती है; विनम्रता सेवा में अच्छी है, पर फीस तय करते समय घाटा करती है।",
+            f"अपनी सबसे बड़ी ताकत के सामने लिखें: यह किस परिस्थिति में नुकसान बनती है; वही इस मैट्रिक्स की असली कुंजी है।",
+        )
+    if section_key == "life_area_scores":
+        return (
+            f"यह पेज जीवन को अंकों में नहीं, बजट की तरह पढ़ता है: समय कहाँ जा रहा है, मन कहाँ अटक रहा है और परिणाम कहाँ मिल रहे हैं।",
+            f"यदि {challenge} पैसों का है तो संभव है आय कम नहीं, खर्च बिखरे हों; यदि करियर का है तो संभव है कौशल कम नहीं, दिशा अस्थिर हो; यदि संबंध का है तो संवाद गलत समय पर हो।",
+            "आज ही पिछले 14 दिनों के खर्च, अधूरे काम और टले फैसलों की तीन छोटी सूचियाँ बनाइए; सबसे लंबी सूची वाला क्षेत्र आपकी पहली सुधार-प्राथमिकता है।",
+        )
+    if section_key == "mulank_deep_analysis":
+        return (
+            f"मूलांक {birth} आपकी स्वाभाविक कार्य-शैली बताता है, इसलिए यह पेज क्षमता से पहले स्वभाव की दिशा पर ध्यान देता है।",
+            f"यदि आप जिम्मेदारी जल्दी उठा लेते हैं लेकिन समापन देर से करते हैं, तो {challenge} में समस्या मेहनत की नहीं बल्कि प्राथमिकता-क्रम की हो सकती है।",
+            f"अगले सात दिनों के लिए केवल एक नियम रखें: दिन का पहला ठोस काम 25 मिनट में पूरा करें और उसके बाद ही नया काम शुरू करें।",
+        )
+    if section_key == "bhagyank_destiny_roadmap":
+        return (
+            f"भाग्यांक {life_path} उस लंबी दिशा का संकेत है जिसमें आपकी ऊर्जा टिकाऊ परिणाम देती है।",
+            f"जब व्यक्ति अपनी प्रकृति से बाहर की राह पकड़ता है, तो काम चलता हुआ दिखता है पर आय, भरोसा या संतोष साथ नहीं टिकते; यही अंतर इस पेज का केंद्र है।",
+            f"अगले बड़े निर्णय से पहले दो पंक्तियाँ लिखें: यह कदम मुझे अगले 12 महीनों में कहाँ ले जाएगा, और इसकी कीमत हर महीने क्या होगी।",
+        )
+    if section_key == "lo_shu_grid_advanced":
+        return (
+            "लो-शू ग्रिड यह दिखाता है कि कहाँ स्वाभाविक ताकत मौजूद है और कहाँ व्यवहारिक रिक्ति बार-बार वही रुकावट बनाती है।",
+            f"यदि किसी अंक-रेखा की कमी अनुशासन, संवाद या निर्णय पर असर डाल रही है, तो {challenge} में वही जगह सबसे पहले टूटती है, चाहे बाकी क्षमता अच्छी क्यों न हो।",
+            "एक खाली रेखा चुनिए और उससे जुड़ी आदत पर 14 दिन काम कीजिए: निर्णय-रेखा कमजोर हो तो लिखित निर्णय लें, अनुशासन-रेखा कमजोर हो तो तय समय पर काम शुरू करें।",
+        )
+    if section_key == "planetary_influence_mapping":
+        return (
+            "ग्रह प्रभाव मैपिंग इस बात पर रोशनी डालती है कि किस तरह की ऊर्जा आपके फैसलों को तेज करती है और कौन-सी उन्हें असंतुलित कर देती है।",
+            f"कभी वही साहस जो अवसर पकड़ता है, गलत समय पर जल्दबाज़ी भी बन जाता है; कभी वही संवेदनशीलता जो संबंध बचाती है, पैसे या करियर में हिचक का कारण बनती है।",
+            "जिस ग्रह-गुण को आप अपनी ताकत मानते हैं, उसे एक वास्तविक काम से जोड़ें: बातचीत मजबूत है तो लंबित कॉल पूरा करें, संरचना मजबूत है तो खर्च-समीक्षा शीट आज ही अपडेट करें।",
+        )
+    if section_key == "current_planetary_phase":
+        return (
+            f"वर्तमान चरण संकेत दे रहा है कि {goal} को धक्का देना चाहिए या अभी संरचना मजबूत करनी चाहिए।",
+            f"यदि यह समय समीक्षा का है और आप विस्तार पर उतरते हैं, तो नया खर्च, नया करार या नया संबंध बाद में पीछे खींच सकता है; गति के समय अत्यधिक डर अवसर रोक सकता है।",
+            f"आज की प्राथमिकता चुनते समय केवल इच्छा नहीं, समय की मांग भी देखें: क्या अभी निर्माण चाहिए, बातचीत चाहिए या प्रतीक्षा।",
+        )
+    if section_key == "upcoming_transit_highlights":
+        return (
+            f"अगले मोड़ों को पहले से समझ लेना वही फायदा देता है जो ट्रैफिक का नक्शा लंबी यात्रा से पहले देता है।",
+            f"यदि आने वाले दिनों में भूमिका बदलनी है, पैसा लगाना है, घर में बातचीत करनी है या कर्ज सम्हालना है, तो कौन-सा सप्ताह बातचीत के लिए ठीक है और कौन-सा दस्तावेज़ के लिए, यह फर्क महत्वपूर्ण होगा।",
+            f"अगले चार बड़े काम लिखें और हर काम के सामने सही विंडो जोड़ें; गलत क्रम कमाई और भरोसा दोनों महँगा कर सकता है।",
+        )
+    if section_key == "personal_year_analysis":
+        return (
+            f"यह साल {goal} के लिए कौन-सी बड़ी थीम ला रहा है, वही इस पेज का केंद्र है।",
+            f"कुछ वर्षों में कमाई बढ़ती है पर स्थिरता की परीक्षा होती है, कुछ में संबंध सुधरते हैं पर करियर धीमा चलता है, और कुछ में व्यक्ति को नया रास्ता चुनने के लिए पुराना ढाँचा छोड़ना पड़ता है।",
+            f"इस वर्ष की एक मुख्य पंक्ति लिखें और हर बड़े निर्णय को उसी कसौटी पर जाँचें; बिखरी महत्वाकांक्षा इस साल महँगी पड़ सकती है।",
+        )
+    if False and section_key == "monthly_cycle_analysis":
+        return (
+            f"महीने को चार हिस्सों में बाँटें: शुरुआत, जमाव, दबाव और समापन; आपका {challenge} हर हिस्से में एक जैसा व्यवहार नहीं करेगा।",
+            f"कई लोग पहले दस दिनों में योजना बना लेते हैं, बीच में पैसे या ध्यान बिखरा देते हैं, और अंत में घबराकर त्वरित फैसले लेते हैं; यही पैटर्न परिणाम बिगाड़ता है।",
+            f"पहले सप्ताह को तैयारी, दूसरे को निष्पादन, तीसरे को समीक्षा और चौथे को समापन के लिए आरक्षित करें।",
+        )
+    if False and section_key == "critical_decision_windows":
+        return (
+            f"यह खंड निर्णय के लिए हाँ या ना नहीं, बल्कि अभी या बाद में का उत्तर देता है।",
+            f"यदि मामला नौकरी छोड़ने, साझेदारी करने, रिश्ता तय करने, बड़ा उधार लेने या खर्च बढ़ाने का है, तो गलत समय पर सही निर्णय भी नुकसान दे सकता है।",
+            f"बड़ा निर्णय तभी लें जब तीन बातें साफ हों: नकदी स्थिति, वैकल्पिक रास्ता और अगले 30 दिन की भावनात्मक स्थिरता।",
+        )
+    if False and section_key == "wealth_cycle_analysis":
+        return (
+            f"धन चुनौती होने पर असली सवाल केवल आय {income} नहीं, खर्च की दिशा और निर्णय की गलती है; देनदारी {debt} होने पर यह और स्पष्ट हो जाता है।",
+            f"कई बार व्यक्ति कम नहीं कमाता, पर छोटी-छोटी तात्कालिक खरीद, रिश्तेदारी दबाव, बिना तुलना किए खर्च और देर से लिए गए वित्तीय निर्णय उसकी बचत खा जाते हैं।",
+            f"अगले महीने से तीन कॉलम ट्रैक करें: आवश्यक खर्च, भावनात्मक खर्च और टाले गए वित्तीय निर्णय; यहीं से नकदी की सच्ची तस्वीर निकलेगी।",
+        )
+    if False and section_key == "career_growth_timeline":
+        return (
+            f"{occupation} में आपकी प्रगति सीधी रेखा में नहीं चलेगी; इसमें तैयारी, दृश्यता, सौदेबाज़ी और स्थिरता के अलग चरण हैं।",
+            f"यदि मेहनत हो रही है पर आय या पद नहीं बढ़ रहा, तो समस्या कौशल की कमी नहीं बल्कि गलत चरण में गलत अपेक्षा भी हो सकती है, जैसे सीखने के समय प्रमोशन चाहना।",
+            f"अगले 90 दिनों को तीन हिस्सों में बाँटें: कौशल-अपडेट, नेटवर्क/दृश्यता और ठोस नेगोशिएशन; करियर को एक ही चाल से नहीं चलाया जाता।",
+        )
+    if False and section_key == "relationship_timing_patterns":
+        return (
+            f"संबंधों में समय का व्याकरण उतना ही महत्वपूर्ण है जितना भावना, खासकर जब वर्तमान स्थिति {relationship_status} जैसी अस्पष्ट या नाज़ुक हो।",
+            f"गलती तब होती है जब व्यक्ति समाधान-वार्ता उस समय शुरू करता है जब सामने वाला केवल सुना जाना चाहता है, या निकटता माँगता है जब दूसरे को दूरी चाहिए।",
+            f"गंभीर बातचीत के लिए थका हुआ समय, देर रात और पैसे के तनाव वाला दिन न चुनें; इससे सच भी आरोप जैसा सुनाई देता है।",
+        )
+    if section_key == "dynamic_lucky_numbers":
+        return (
+            f"शुभ अंक चुनने का अर्थ तुक्का लगाना नहीं, यह देखना है कि किन दिनों और विकल्पों पर {goal} की गति सबसे साफ रहती है।",
+            f"यदि आप पैसे के मामले में हिचकते हैं, तो भुगतान-तारीख, वसूली-फॉलोअप और निवेश-मीटिंग के लिए अलग अंक-समूह नोट करें; यदि पढ़ाई का मामला है, तो टेस्ट, रिविज़न और सबमिशन के लिए अलग पैटर्न देखें।",
+            f"पिछले दस सफल दिनों की तारीखें निकालें और उनमें दोहराए अंकों को अगले महत्वपूर्ण कामों से जोड़ें; यही व्यवहार-आधारित शुभ उपयोग है।",
+        )
+    if section_key == "situational_caution_numbers":
+        return (
+            f"कुछ अंक आपके लिए समस्या इसलिए नहीं बनते कि वे बुरे हैं, बल्कि इसलिए कि उनके आसपास आप गलत तरह के निर्णय लेते हैं।",
+            f"धन चुनौती में यही अंक जल्द खरीद, बिना हिसाब उधार या बिल टालने का पैटर्न खोल सकते हैं; करियर चुनौती में यही तिथि देर से जवाब या मिस्ड इंटरव्यू बढ़ा सकती है।",
+            f"उन अंकों को चिन्हित करें जिन दिनों अधिक पछतावा हुआ; आगे से वही दिन भारी खर्च, बड़े हस्ताक्षर और भावनात्मक प्रतिक्रियाओं से दूर रखें।",
+        )
+    if section_key == "neutral_number_strategy_usage":
+        return (
+            f"तटस्थ अंक उन दिनों के लिए हैं जब आपको जीत नहीं, स्थिरता चाहिए।",
+            f"यदि नकदी कमजोर है, मन भटका हुआ है या निर्णय का भरोसा कम है, तो ऐसे अंकों पर रूटीन बिल, दस्तावेज़ अपलोड, अभ्यास-कॉल, मसौदा-तैयारी और शांत प्रगति वाले काम बेहतर चलते हैं।",
+            f"इन्हें बैकअप विकल्प समझिए: जब शुभ दिन उपलब्ध न हो, तब काम रुकने के बजाय संतुलित ढंग से आगे बढ़े।",
+        )
+    if section_key == "color_strategy":
+        return (
+            f"रंग आपके दिमाग पर अदृश्य खर्च या राहत दोनों की तरह काम कर सकते हैं, खासकर जब {focus_issue} या {decision_issue} बढ़ा हुआ हो।",
+            f"तेज़ कंट्रास्ट, बहुत अधिक लाल या बिखरे रंग खरीद-प्रेरणा, चिड़चिड़ापन और जल्द प्रतिक्रिया बढ़ा सकते हैं; काम, पढ़ाई और पैसों की निगरानी वाले स्थानों में यह सीधा असर छोड़ता है।",
+            f"जहाँ आप बजट देखते हैं, आवेदन भरते हैं या पढ़ते हैं, वहाँ दो शांत रंग स्थिर रखें और बाकी दृश्य-शोर हटाएँ।",
+        )
+    if section_key == "energy_objects_recommendation":
+        return (
+            f"यहाँ सुझाई गई वस्तु किसी चमत्कार का साधन नहीं बल्कि व्यवहार-ट्रिगर है, खासकर जब {discipline_issue} बार-बार लौटता हो।",
+            f"वॉलेट में रखा एक निश्चित टोकन अनियोजित खर्च से पहले रोक सकता है, डेस्क पर रखा ऑब्जेक्ट काम बदलने से पहले वापस बैठा सकता है, और हाथ का बैंड देर रात की आवेगपूर्ण प्रतिक्रिया याद दिला सकता है।",
+            f"वस्तु तभी चुनें जब उससे जुड़ा एक स्पष्ट नियम भी तय करें; नियम के बिना वस्तु केवल सजावट रह जाएगी।",
+        )
+    if section_key == "advanced_remedies_engine":
+        return (
+            f"समाधान चुनने का तरीका सीधा है: यदि समस्या पैसे की है तो खर्च-नियंत्रण, यदि करियर की है तो दृश्यता और बातचीत, यदि पढ़ाई की है तो समय-ब्लॉक, और यदि संबंध की है तो सही समय पर सीमित संवाद।",
+            f"यानी {challenge} का उपाय एक ही भाषा में नहीं लिखा जा सकता; आय घट रही हो तो बजट-रीसेट चाहिए, इंटरव्यू छूट रहे हों तो तैयारी-रूटीन, और निर्णय अटक रहे हों तो स्पष्ट समय-सीमा।",
+            f"अपने लिए अभी एक उपाय चुनें जो अगले सात दिनों में मापा जा सके; मापे बिना कोई भी उपाय सिर्फ इरादा बना रहता है।",
+        )
+    if False and section_key == "business_brand_naming":
+        return (
+            f"यदि आपका लक्ष्य {goal} व्यवसाय या आय-वृद्धि से जुड़ा है, तो नाम केवल पहचान नहीं बल्कि बिक्री का पहला फिल्टर है।",
+            f"ग्राहक यह नहीं पूछता कि नाम आध्यात्मिक रूप से कितना अच्छा है; वह देखता है कि क्या यह भरोसा, स्पष्टता, याद रहने वाली ध्वनि और सही मूल्य-संकेत देता है।",
+            f"तीन नाम विकल्प लिखकर जाँचें: क्या यह फोन पर साफ बोला जा सकता है, क्या भुगतान-लिंक पर विश्वसनीय लगता है, और क्या इससे सेवा का स्तर समझ आता है।",
+        )
+    if False and section_key == "signature_energy_analysis":
+        return (
+            f"हस्ताक्षर आपकी मौन बातचीत है, खासकर उन जगहों पर जहाँ पैसा, अधिकार या प्रतिबद्धता जुड़ी होती है।",
+            f"यदि हस्ताक्षर हर बार बदलता है, बहुत छोटा है, या अंत में दबा हुआ टूटता है, तो वही असमंजस आपके निर्णय और पेशकश में भी दिख सकता है, चाहे वह चेक हो या कॉन्ट्रैक्ट।",
+            f"एक स्थिर हस्ताक्षर-रूप चुनकर 21 बार अभ्यास करें; उद्देश्य सुंदरता नहीं, निर्णय की स्थिरता को हाथ की गति में बैठाना है।",
+        )
+    if False and section_key == "mobile_optimization_strategy":
+        return (
+            f"आपके मोबाइल उपयोग का ढंग सीधे {challenge} पर असर डाल रहा हो सकता है, चाहे मामला पैसा, पढ़ाई, नौकरी या रिश्ता हो।",
+            f"यदि हर नोटिफिकेशन आपको काम बदलने पर मजबूर करता है, तो आय-संबंधी गलतियाँ, करियर में अधूरे उत्तर और संबंधों में गलत समय की प्रतिक्रियाएँ बढ़ती हैं।",
+            f"तीन नियम अभी लागू करें: कॉल-बैक के तय स्लॉट, पेमेंट/खरीद के लिए 15 मिनट का ठहराव, और काम के समय फ़ोन को उल्टा रखकर दूर रखना।",
+        )
+    if False and section_key == "life_strategy_recommendations":
+        return (
+            f"{goal} पाने के लिए आपकी रणनीति एक ही समय में सब सुधारने की नहीं, सही क्रम पकड़ने की होनी चाहिए।",
+            f"यदि पैसा दबाव में है तो पहले खर्च-सुधार, फिर आय-वृद्धि; यदि करियर अटका है तो पहले कौशल और दृश्यता, फिर वेतन-वार्ता; यदि फोकस टूटा है तो पहले दिनचर्या, फिर महत्वाकांक्षा।",
+            f"आज ही एक पंक्ति तय करें: इस महीने मैं किस एक मोर्चे को पहले स्थिर करूँगा; यही रणनीति को ज़मीन देता है।",
+        )
+    if False and section_key == "priority_action_plan":
+        return (
+            f"अब सिद्धांत नहीं, अगले सात दिनों की चाल जरूरी है ताकि {goal} कागज़ से व्यवहार में उतरे।",
+            f"पहला काम वही रखें जो सबसे अधिक रिसाव रोकता हो: धन दबाव है तो खर्च-लॉग, करियर अटका है तो आवेदन/कॉल की संख्या, पढ़ाई टूटी है तो तय अध्ययन-सत्र, और संबंध उलझा है तो एक नियंत्रित बातचीत।",
+            f"हर शाम केवल एक पंक्ति लिखें: आज कौन-सा कदम पूरा हुआ और कौन-सा बहाना दोहराया गया; यही प्रगति को सच्चा बनाएगा।",
+        )
+    if False and section_key == "risk_alerts_and_mitigation":
+        return (
+            f"आपकी सबसे बड़ी चेतावनी वही होगी जहाँ {challenge} भावनात्मक होकर व्यावहारिक गलती बन जाता है।",
+            f"धन चुनौती में यह बिना हिसाब खर्च, देर से भुगतान या शर्म के कारण मदद न माँगना हो सकता है; करियर में यह चुप रहना, अवसर टालना या बिना तैयारी हाँ कहना हो सकता है।",
+            f"हर जोखिम के सामने एक रोकथाम-नियम लिखें: खर्च से पहले 10 मिनट रुकना, निर्णय से पहले एक कॉल, या जवाब से पहले प्रारूप लिखना।",
+        )
+    if False and section_key == "premium_summary_narrative":
+        return (
+            f"पूरी रिपोर्ट का सार यह है कि {goal} आपके लिए संभव है, पर उसका रास्ता सीधी रेखा नहीं बल्कि चुना हुआ अनुशासन माँगता है।",
+            f"मूलांक {birth}, भाग्यांक {life_path}, नाम अंक {name_num} और मोबाइल कंपन {mobile_num} मिलकर दिखाते हैं कि आपकी रुकावट क्षमता की कमी से कम और बिखरे व्यवहार, देरी वाले निर्णय या गलत समय की प्रतिक्रिया से अधिक बनती है।",
+            f"अगला बदलाव ज्ञान बढ़ाने से नहीं, एक व्यवहार रोकने और एक सही आदत जोड़ने से आएगा; इसी बिंदु पर आपकी प्रगति मुड़ेगी।",
+        )
+    return (
+        f"{SECTION_TITLES.get(section_key, section_key)} में {challenge} और {goal} से जुड़ा संकेत देखा गया है।",
+        f"यह भाग तभी उपयोगी होगा जब इसे आपकी वास्तविक परिस्थिति, काम और निर्णय-शैली के साथ पढ़ा जाए।",
+        f"उसी बिंदु पर काम करें जहाँ व्यवहार बदलने से तुरंत परिणाम दिख सकता हो।",
+    )
 
 def _premium_section_summary(
     section_key: str,
@@ -501,103 +1127,106 @@ def _premium_section_summary(
     life_path = pyth.get("life_path_number")
     name_num = chaldean.get("name_number")
     mobile_num = mobile.get("mobile_vibration")
-    focus = _safe_text(normalized_input.get("currentProblem") or normalized_input.get("focusArea") or "सुधार")
+    focus = _premium_context_label(
+        normalized_input.get("currentProblem") or normalized_input.get("focusArea"),
+        "सुधार",
+    )
 
     key_lower = section_key.lower()
-    if "mulank" in key_lower:
-        return f"मूलांक {birth or '-'} का गहन अध्ययन आपके स्वभाव की मूल दिशा को स्पष्ट करता है।"
-    if "bhagyank" in key_lower or "destiny" in key_lower:
-        return f"भाग्यांक {life_path or '-'} आपकी दीर्घकालिक प्रगति और निर्णय गति को सेट करता है।"
-    if "full_identity_profile" in key_lower:
-        return "पूर्ण पहचान प्रोफ़ाइल आपके मूल विवरण और व्यक्तिगत संदर्भ को स्पष्ट करता है।"
-    if "core_numbers" in key_lower:
-        return "मुख्य अंक आपके आधार-ऊर्जा चक्र की प्राथमिक दिशा दिखाते हैं।"
-    if "advanced_name_numerology" in key_lower or "name_analysis" in key_lower or "name" in key_lower:
+
+    explicit = {
+        "full_identity_profile": "पूर्ण पहचान प्रोफ़ाइल आपके मूल विवरण और व्यक्तिगत संदर्भ को स्पष्ट करता है।",
+        "core_numbers": "मुख्य अंक आपके आधार-ऊर्जा चक्र की प्राथमिक दिशा दिखाते हैं।",
+        "advanced_name_numerology": f"नाम अंक {name_num or '-'} आपकी पहचान और सार्वजनिक प्रभाव की दिशा तय करता है।",
+        "karmic_name_analysis": "वर्तमान नाम-पैटर्न भीतर एक दोहराने वाला अवरोध सक्रिय कर सकता है।",
+        "planetary_name_support_mapping": "ग्रह-आधारित नाम समर्थन मैपिंग नाम ऊर्जा के सहायक प्रभाव को दर्शाती है।",
+        "multi_name_correction_options": "बहु-नाम सुधार विकल्प पहचान संतुलन के व्यावहारिक मार्ग दिखाते हैं।",
+        "name_optimization_scoring": "नाम अनुकूलन स्कोर वर्तमान नाम ऊर्जा की गुणवत्ता मापता है।",
+        "prefix_suffix_advanced_logic": "उन्नत प्रिफिक्स/सुफिक्स तर्क सुधार दिशा का कारण स्पष्ट करता है।",
+        "mobile_numerology_advanced": f"मोबाइल कंपन {mobile_num or '-'} आपके दिन की प्रतिक्रिया-व्यवस्था को नियंत्रित करता है।",
+        "mobile_digit_micro_analysis": "मोबाइल अंकों का सूक्ष्म विश्लेषण आपकी छोटी आदतों और टूटते फोकस को खोलता है।",
+        "mobile_energy_forecasting": "मोबाइल ऊर्जा पूर्वानुमान अगले चरण की डिजिटल प्रतिक्रिया-लय को सामने लाता है।",
+        "name_mobile_alignment": f"नाम अंक {name_num or '-'} और मोबाइल कंपन {mobile_num or '-'} आपकी बाहरी विश्वसनीयता का संयुक्त संकेत देते हैं।",
+        "dob_name_alignment": "जन्मतिथि और नाम का मेल आपकी भीतर की प्रकृति और बाहर की छवि का अंतर दिखाता है।",
+        "dob_mobile_alignment": "जन्मतिथि और मोबाइल का संबंध आपके स्वभाव और तात्कालिक प्रतिक्रिया के बीच की दूरी मापता है।",
+        "full_system_alignment_score": "पूर्ण सिस्टम एलाइनमेंट स्कोर बताता है कि आपकी पूरी प्रोफ़ाइल एक दिशा में काम कर रही है या नहीं।",
+        "strength_vs_risk_matrix": "ताकत बनाम जोखिम मैट्रिक्स आपके सबसे मजबूत और संवेदनशील क्षेत्रों को दिखाता है।",
+        "life_area_scores": "यह स्कोर प्रोफ़ाइल आपके जीवन संतुलन और सुधार प्राथमिकता को मापता है।",
+        "mulank_deep_analysis": f"मूलांक {birth or '-'} का गहन अध्ययन आपके स्वभाव की मूल दिशा को स्पष्ट करता है।",
+        "bhagyank_destiny_roadmap": f"भाग्यांक {life_path or '-'} आपकी दीर्घकालिक प्रगति और निर्णय गति को सेट करता है।",
+        "lo_shu_grid_advanced": "उन्नत लो-शू ग्रिड कर्मिक खाली स्थान और सक्रिय पैटर्न दिखाता है।",
+        "planetary_influence_mapping": "ग्रह प्रभाव मैपिंग निर्णय-शैली पर ग्रहों के संकेत बताती है।",
+        "current_planetary_phase": "वर्तमान ग्रह चरण आपकी वर्तमान गति और दिशा की थीम दिखाता है।",
+        "upcoming_transit_highlights": "आगामी गोचर संकेत अगले चरण में ऊर्जा-परिवर्तन की दिशा दिखाते हैं।",
+        "personal_year_analysis": "व्यक्तिगत वर्ष विश्लेषण इस वर्ष की थीम और प्राथमिक दिशा स्पष्ट करता है।",
+        "monthly_cycle_analysis": "मासिक चक्र विश्लेषण आने वाले 30 दिनों की ऊर्जा-लय को दर्शाता है।",
+        "critical_decision_windows": "महत्वपूर्ण निर्णय समय-खिड़कियाँ सही टाइमिंग पर निर्णय लेने में मदद देती हैं।",
+        "wealth_cycle_analysis": "धन चक्र विश्लेषण आय-व्यवहार की स्थिरता और जोखिम स्तर बताता है।",
+        "career_growth_timeline": "करियर विकास टाइमलाइन आपके प्रगति चरणों को क्रमबद्ध रूप से दिखाती है।",
+        "relationship_timing_patterns": "संबंध समय-पैटर्न भावनात्मक तालमेल और प्रतिक्रिया चक्र को स्पष्ट करता है।",
+        "dynamic_lucky_numbers": "गतिशील शुभ अंक समय-चक्र के अनुसार आपकी गति को सपोर्ट करते हैं।",
+        "situational_caution_numbers": "परिस्थितिजन्य सावधानी अंक निर्णयों में जोखिम कम करने का संकेत देते हैं।",
+        "neutral_number_strategy_usage": "तटस्थ अंक उपयोग रणनीति बिना टकराव स्थिरता बनाए रखने में मदद करती है।",
+        "color_strategy": "रंग रणनीति पहचान ऊर्जा को स्थिर रखने में सहायक होती है।",
+        "energy_objects_recommendation": "ऊर्जा वस्तु सुझाव मनोबल और स्थिरता के लिए सहायक संकेत देता है।",
+        "advanced_remedies_engine": f"{focus} के लिए अनुशासन, दिशा और ऊर्जा-संतुलन पर आधारित उपाय दिए गए हैं।",
+        "business_brand_naming": "व्यवसाय/ब्रांड नाम सुझाव बाज़ार प्रभाव को मजबूत बनाने में मदद करता है।",
+        "signature_energy_analysis": "हस्ताक्षर ऊर्जा विश्लेषण आपकी पहचान की सूक्ष्म छाप दर्शाता है।",
+        "mobile_optimization_strategy": "मोबाइल अनुकूलन रणनीति उपयोग-लय और निर्णय-समय को बेहतर बनाती है।",
+        "life_strategy_recommendations": "जीवन रणनीति सुझाव अल्प-काल और दीर्घ-काल दोनों दिशाओं को संतुलित करते हैं।",
+        "priority_action_plan": "प्राथमिक कार्य योजना आपके अगले कदमों को स्पष्ट क्रम में रखती है।",
+        "risk_alerts_and_mitigation": "जोखिम चेतावनी और निवारण संभावित बाधाओं से पहले तैयार करता है।",
+        "premium_summary_narrative": "प्रीमियम समापन सार आपके मुख्य बल, चुनौती और अगले कदम का समेकित निष्कर्ष है।",
+    }
+    explicit.update(
+        {
+            "life_area_scores": "जीवन-क्षेत्र स्कोर समय, ध्यान और परिणाम के बंटवारे को सामने रखता है।",
+            "mulank_deep_analysis": f"मूलांक {birth or '-'} आपके काम करने के स्वाभाविक ढंग की जड़ दिखाता है।",
+            "bhagyank_destiny_roadmap": f"भाग्यांक {life_path or '-'} दीर्घ दिशा, चयन और टिकाऊ प्रगति का मानचित्र बनाता है।",
+            "lo_shu_grid_advanced": "उन्नत लो-शू ग्रिड सक्रिय ताकतों और व्यवहारिक रिक्तियों का नक्शा खोलता है।",
+            "planetary_influence_mapping": "ग्रह प्रभाव मैपिंग निर्णय-शैली पर ग्रह प्रवृत्तियों का असर दिखाती है।",
+            "current_planetary_phase": "वर्तमान ग्रह चरण बताता है कि अभी गति बढ़ानी है, संभालनी है या रोककर देखनी है।",
+            "upcoming_transit_highlights": "आगामी गोचर संकेत अगले मोड़ों, दबाव-बिंदुओं और अवसर-समयों को उभारते हैं।",
+            "personal_year_analysis": "व्यक्तिगत वर्ष विश्लेषण इस साल की मुख्य थीम और निर्णय-दिशा को केंद्र में रखता है।",
+            "monthly_cycle_analysis": "मासिक चक्र विश्लेषण 30 दिनों की लय को चरणों में पढ़ता है।",
+            "critical_decision_windows": "महत्वपूर्ण निर्णय समय-खिड़कियाँ सही कदम और सही विराम का फर्क स्पष्ट करती हैं।",
+            "wealth_cycle_analysis": "धन चक्र विश्लेषण आय, खर्च और नकदी-व्यवहार की असली चाल पकड़ता है।",
+            "career_growth_timeline": "करियर विकास टाइमलाइन प्रगति को चरण-दर-चरण देखने का ढाँचा देती है।",
+            "relationship_timing_patterns": "संबंध समय-पैटर्न संवाद, दूरी और भावनात्मक प्रतिक्रिया की घड़ी खोलता है।",
+            "dynamic_lucky_numbers": "गतिशील शुभ अंक बताते हैं कि कौन-से अंक किस समय साथ देते हैं।",
+            "situational_caution_numbers": "परिस्थितिजन्य सावधानी अंक गलती दोहराने वाले संकेत पहले ही दिखा देते हैं।",
+            "neutral_number_strategy_usage": "तटस्थ अंक उपयोग रणनीति स्थिर विकल्पों को बिना टकराव इस्तेमाल करने का तरीका देती है।",
+            "color_strategy": "रंग रणनीति दृश्य वातावरण, ध्यान और मनोवैज्ञानिक तापमान को व्यवस्थित करती है।",
+            "energy_objects_recommendation": "ऊर्जा वस्तु सुझाव रोजमर्रा के व्यवहार को सहारा देने वाले प्रतीक चुनता है।",
+            "advanced_remedies_engine": f"उन्नत उपाय इंजन {focus} को सहायक संदर्भ मानते हुए लागू करने योग्य सुधार-प्रणाली बनाता है।",
+            "business_brand_naming": "व्यवसाय/ब्रांड नाम सुझाव बाजार में याद रहने वाली पहचान की कसौटी तय करता है।",
+            "signature_energy_analysis": "हस्ताक्षर ऊर्जा विश्लेषण आपकी सूक्ष्म छाप और निर्णय-टोन पढ़ता है।",
+            "mobile_optimization_strategy": "मोबाइल अनुकूलन रणनीति उपयोग-लय, ध्यान-सुरक्षा और प्रतिक्रिया-समय को व्यवस्थित करती है।",
+            "life_strategy_recommendations": "जीवन रणनीति सुझाव अलग-अलग मोर्चों को एक क्रियाशील दिशा में जोड़ते हैं।",
+            "priority_action_plan": "प्राथमिक कार्य योजना अगले कदमों को स्पष्ट क्रम और समय-सीमा में रखती है।",
+            "risk_alerts_and_mitigation": "जोखिम चेतावनी और निवारण संभावित गलती को नियम बनने से पहले रोकता है।",
+            "premium_summary_narrative": "प्रीमियम समापन सार मुख्य निष्कर्षों को अगले क्रियात्मक मोड़ में बदलता है।",
+        }
+    )
+    if key_lower in explicit:
+        return explicit[key_lower]
+    if "name_analysis" in key_lower:
         return f"नाम अंक {name_num or '-'} आपकी पहचान और सार्वजनिक प्रभाव की दिशा तय करता है।"
-    if "mobile" in key_lower and "alignment" not in key_lower:
-        return f"मोबाइल कंपन {mobile_num or '-'} आपके व्यवहार और निर्णय-लय पर सीधा असर दिखाता है।"
-    if "planetary_name_support_mapping" in key_lower:
-        return "ग्रह-आधारित नाम समर्थन मैपिंग नाम ऊर्जा के सहायक प्रभाव को दर्शाती है।"
-    if "multi_name_correction_options" in key_lower:
-        return "बहु-नाम सुधार विकल्प पहचान संतुलन के व्यावहारिक मार्ग दिखाते हैं।"
-    if "name_optimization_scoring" in key_lower:
-        return "नाम अनुकूलन स्कोर वर्तमान नाम ऊर्जा की गुणवत्ता मापता है।"
-    if "prefix_suffix_advanced_logic" in key_lower:
-        return "उन्नत प्रिफिक्स/सुफिक्स तर्क सुधार दिशा का कारण स्पष्ट करता है।"
-    if "mobile_digit_micro_analysis" in key_lower:
-        return "मोबाइल अंकों का सूक्ष्म विश्लेषण दोहराव और कमी के प्रभाव दिखाता है।"
-    if "mobile_energy_forecasting" in key_lower:
-        return "मोबाइल ऊर्जा पूर्वानुमान अगले चरण की प्रतिक्रिया-लय को बताता है।"
     if "alignment" in key_lower:
         alignment = _alignment_label_premium(
             name_num if isinstance(name_num, int) else None,
             mobile_num if isinstance(mobile_num, int) else None,
         )
         return f"नाम {name_num or '-'} और मोबाइल {mobile_num or '-'} में {alignment} का संकेत मिलता है।"
-    if "monthly_cycle" in key_lower:
-        return "मासिक चक्र विश्लेषण आने वाले 30 दिनों की ऊर्जा-लय को दर्शाता है।"
-    if "personal_year" in key_lower:
-        return "व्यक्तिगत वर्ष विश्लेषण इस वर्ष की थीम और प्राथमिक दिशा स्पष्ट करता है।"
-    if "critical_decision_windows" in key_lower:
-        return "महत्वपूर्ण निर्णय समय-खिड़कियाँ सही टाइमिंग पर निर्णय लेने में मदद देती हैं।"
-    if "upcoming_transit_highlights" in key_lower:
-        return "आगामी गोचर संकेत अगले चरण में ऊर्जा-परिवर्तन की दिशा दिखाते हैं।"
-    if "career_growth_timeline" in key_lower:
-        return "करियर विकास टाइमलाइन आपके प्रगति चरणों को क्रमबद्ध रूप से दिखाती है।"
-    if "wealth_cycle_analysis" in key_lower:
-        return "धन चक्र विश्लेषण आय-व्यवहार की स्थिरता और जोखिम स्तर बताता है।"
-    if "relationship_timing_patterns" in key_lower:
-        return "संबंध समय-पैटर्न भावनात्मक तालमेल और प्रतिक्रिया चक्र को स्पष्ट करता है।"
-    if "strength_vs_risk_matrix" in key_lower:
-        return "ताकत बनाम जोखिम मैट्रिक्स आपके सबसे मजबूत और संवेदनशील क्षेत्रों को दिखाता है।"
-    if "life_area_scores" in key_lower or "full_system_alignment_score" in key_lower:
-        return "यह स्कोर प्रोफ़ाइल आपके समग्र संतुलन और सुधार प्राथमिकता को मापता है।"
-    if "lo_shu_grid_advanced" in key_lower:
-        return "उन्नत लो-शू ग्रिड कर्मिक खाली स्थान और सक्रिय पैटर्न दिखाता है।"
-    if "planetary_influence_mapping" in key_lower:
-        return "ग्रह प्रभाव मैपिंग निर्णय-शैली पर ग्रहों के संकेत बताती है।"
-    if "current_planetary_phase" in key_lower:
-        return "वर्तमान ग्रह चरण आपकी वर्तमान गति और दिशा की थीम दिखाता है।"
-    if "dynamic_lucky_numbers" in key_lower:
-        return "गतिशील शुभ अंक समय-चक्र के अनुसार आपकी गति को सपोर्ट करते हैं।"
-    if "situational_caution_numbers" in key_lower:
-        return "परिस्थितिजन्य सावधानी अंक निर्णयों में जोखिम कम करने का संकेत देते हैं।"
-    if "neutral_number_strategy_usage" in key_lower:
-        return "तटस्थ अंक उपयोग रणनीति बिना टकराव स्थिरता बनाए रखने में मदद करती है।"
-    if "color_strategy" in key_lower:
-        return "रंग रणनीति पहचान ऊर्जा को स्थिर रखने में सहायक होती है।"
-    if "energy_objects_recommendation" in key_lower:
-        return "ऊर्जा वस्तु सुझाव मनोबल और स्थिरता के लिए सहायक संकेत देता है।"
-    if "advanced_remedies_engine" in key_lower or "remedies" in key_lower:
-        return f"{focus} के लिए अनुशासन, दिशा और ऊर्जा-संतुलन पर आधारित उपाय दिए गए हैं।"
-    if "business_brand_naming" in key_lower:
-        return "व्यवसाय/ब्रांड नाम सुझाव बाज़ार प्रभाव को मजबूत बनाने में मदद करता है।"
-    if "signature_energy_analysis" in key_lower:
-        return "हस्ताक्षर ऊर्जा विश्लेषण आपकी पहचान की सूक्ष्म छाप दर्शाता है।"
-    if "mobile_optimization_strategy" in key_lower:
-        return "मोबाइल अनुकूलन रणनीति उपयोग-लय और निर्णय-समय को बेहतर बनाती है।"
-    if "life_strategy_recommendations" in key_lower:
-        return "जीवन रणनीति सुझाव अल्प-काल और दीर्घ-काल दोनों दिशाओं को संतुलित करते हैं।"
-    if "priority_action_plan" in key_lower:
-        return "प्राथमिक कार्य योजना आपके अगले कदमों को स्पष्ट क्रम में रखती है।"
-    if "risk_alerts_and_mitigation" in key_lower:
-        return "जोखिम चेतावनी और निवारण संभावित बाधाओं से पहले तैयार करता है।"
-    if "premium_summary_narrative" in key_lower:
-        return "प्रीमियम समापन सार आपके मुख्य बल, चुनौती और अगले कदम का समेकित निष्कर्ष है।"
+    if "mobile" in key_lower:
+        return f"मोबाइल कंपन {mobile_num or '-'} आपके व्यवहार और निर्णय-लय पर सीधा असर दिखाता है।"
+    if "name" in key_lower:
+        return f"नाम अंक {name_num or '-'} आपकी पहचान और सार्वजनिक प्रभाव की दिशा तय करता है।"
     return f"{SECTION_TITLES.get(section_key, section_key)} का सार आपकी वर्तमान दिशा को स्पष्ट करता है।"
 
 
 
-PREMIUM_TRAIT_EXCLUDE = {
-    "full_identity_profile",
-    "core_numbers",
-    "dynamic_lucky_numbers",
-    "situational_caution_numbers",
-    "neutral_number_strategy_usage",
-    "energy_objects_recommendation",
-    "advanced_remedies_engine",
-    "color_strategy",
-}
+PREMIUM_TRAIT_EXCLUDE = set()
 
 def _premium_identity_value(raw_value: Any, default: str = "उपलब्ध नहीं") -> str:
     cleaned = _sanitize_identity_value(raw_value)
@@ -909,6 +1538,64 @@ def _highlights(scores: Dict[str, Any], keys: List[str]) -> List[Dict[str, str]]
         if value is None:
             continue
         values.append({"label": to_metric_label(key), "value": str(value)})
+    return values
+
+
+PREMIUM_CONTEXT_SCORE_LABELS: Dict[str, List[str]] = {
+    "full_identity_profile": ["पहचान सुसंगति", "प्रस्तुति स्थिरता"],
+    "core_numbers": ["प्रकृति दिशा", "व्यवहार लय"],
+    "advanced_name_numerology": ["वाक्य प्रभाव", "मूल्य संकेत"],
+    "karmic_name_analysis": ["आंतरिक अवरोध", "प्रतिक्रिया दबाव"],
+    "planetary_name_support_mapping": ["मंच उपयुक्तता", "ऊर्जा उपयोग"],
+    "multi_name_correction_options": ["नाम भूमिका", "पहचान अनुशासन"],
+    "name_optimization_scoring": ["स्मरण शक्ति", "विश्वसनीय छवि"],
+    "prefix_suffix_advanced_logic": ["सामाजिक दूरी", "दर्जा संकेत"],
+    "mobile_numerology_advanced": ["प्रतिक्रिया केंद्र", "दिनचर्या नियंत्रण"],
+    "mobile_digit_micro_analysis": ["ट्रिगर पैटर्न", "ध्यान रिसाव"],
+    "mobile_energy_forecasting": ["डिजिटल पूर्वानुमान", "संदेश नियंत्रण"],
+    "name_mobile_alignment": ["बाहरी विश्वसनीयता", "जवाब अनुशासन"],
+    "dob_name_alignment": ["भीतरी स्वरूप", "बाहरी छवि"],
+    "dob_mobile_alignment": ["स्वभाव लय", "तात्कालिक प्रतिक्रिया"],
+    "full_system_alignment_score": ["सिस्टम मेल", "घर्षण स्तर"],
+    "strength_vs_risk_matrix": ["मुख्य लाभ", "उल्टा खतरा"],
+    "life_area_scores": ["ऊर्जा वितरण", "सुधार प्राथमिकता"],
+    "mulank_deep_analysis": ["कार्य शैली", "समापन अनुशासन"],
+    "bhagyank_destiny_roadmap": ["दीर्घ दिशा", "निर्णय चाल"],
+    "lo_shu_grid_advanced": ["रिक्त रेखा", "व्यवहार भराव"],
+    "planetary_influence_mapping": ["ग्रह प्रवृत्ति", "फैसला असर"],
+    "current_planetary_phase": ["वर्तमान चरण", "गति संकेत"],
+    "upcoming_transit_highlights": ["आने वाला मोड़", "समय संकेत"],
+    "personal_year_analysis": ["वार्षिक थीम", "दिशा अनुशासन"],
+    "monthly_cycle_analysis": ["मासिक डिजाइन", "सप्ताह क्रम"],
+    "critical_decision_windows": ["निर्णय समय", "जोखिम विराम"],
+    "wealth_cycle_analysis": ["नकदी पैटर्न", "खर्च नियंत्रण"],
+    "career_growth_timeline": ["प्रगति चरण", "दृश्यता अवसर"],
+    "relationship_timing_patterns": ["संवाद समय", "भावनात्मक ताल"],
+    "dynamic_lucky_numbers": ["अनुकूल संकेत", "उपयोग अवसर"],
+    "situational_caution_numbers": ["सावधानी ट्रिगर", "गलती क्षेत्र"],
+    "neutral_number_strategy_usage": ["स्थिर विकल्प", "कम-जोखिम उपयोग"],
+    "color_strategy": ["दृश्य तापमान", "ध्यान वातावरण"],
+    "energy_objects_recommendation": ["व्यवहार एंकर", "रोक संकेत"],
+    "advanced_remedies_engine": ["उपाय निदान", "लागू अनुशासन"],
+    "business_brand_naming": ["ब्रांड स्पष्टता", "मूल्य छवि"],
+    "signature_energy_analysis": ["हस्ताक्षर स्थिरता", "निर्णय छाप"],
+    "mobile_optimization_strategy": ["उपयोग नियंत्रण", "ध्यान सुरक्षा"],
+    "life_strategy_recommendations": ["रणनीति क्रम", "प्राथमिक मोर्चा"],
+    "priority_action_plan": ["अगला कदम", "कार्रवाई अनुशासन"],
+    "risk_alerts_and_mitigation": ["पूर्व चेतावनी", "रोकथाम नियम"],
+    "premium_summary_narrative": ["मुख्य निष्कर्ष", "अगला परिवर्तन"],
+}
+
+
+def _premium_highlights(section_key: str, scores: Dict[str, Any], keys: List[str]) -> List[Dict[str, str]]:
+    labels = PREMIUM_CONTEXT_SCORE_LABELS.get(section_key, [])
+    values: List[Dict[str, str]] = []
+    for index, key in enumerate(keys):
+        value = _metric_value(scores, key)
+        if value is None:
+            continue
+        label = labels[index] if index < len(labels) else to_metric_label(key)
+        values.append({"label": label, "value": str(value)})
     return values
 
 
@@ -1895,473 +2582,100 @@ def _section_text(
             "बिना नियमितता के रत्न का प्रभाव सीमित होगा।",
             "सप्ताह में कम से कम 4 दिन पहनना बेहतर रहेगा।",
         )
-
-    if section_key == "monthly_cycle_analysis":
-        return (
-            f"मासिक/चक्र विश्लेषण बताता है कि व्यक्तिगत वर्ष {numbers['personalYear']} के अनुसार मासिक ऊर्जा बदलती रहती है।",
-            "महीने की शुरुआत में लक्ष्य सेट करने से आउटपुट स्थिर रहता है।",
-            "अंतिम सप्ताह में समीक्षा न होने पर चक्र टूटता है।",
-            "हर महीने एक प्रमुख लक्ष्य और एक सुधार लक्ष्य तय करें।",
-        )
-
-    if plan_key in ("enterprise", "premium"):
-        if section_key == "full_identity_profile":
-            full_name = _premium_identity_value(normalized_input.get("fullName"), "उपलब्ध नहीं")
-            dob = _premium_identity_value(normalized_input.get("dateOfBirth"), "उपलब्ध नहीं")
-            mobile_number = _premium_identity_value(normalized_input.get("mobileNumber"), "उपलब्ध नहीं")
-            city = _premium_identity_value(
-                normalized_input.get("city") or normalized_input.get("currentCity"), "उपलब्ध नहीं"
-            )
-            gender = _premium_identity_value(normalized_input.get("gender"), "उपलब्ध नहीं")
-            email = _premium_identity_value(normalized_input.get("email"), "उपलब्ध नहीं")
-            focus_label = _premium_identity_value(
-                normalized_input.get("currentProblem") or normalized_input.get("focusArea"), "उपलब्ध नहीं"
-            )
-            goals = _premium_join_items(normalized_input.get("goals") or [], "उपलब्ध नहीं")
-            variations = _premium_join_items(_name_variation_lines(normalized_input), "उपलब्ध नहीं")
-            return (
-                f"प्रोफ़ाइल: नाम {full_name}, जन्मतिथि {dob}, मोबाइल {mobile_number}, शहर {city}, लिंग {gender}, ईमेल {email}।",
-                f"फोकस/चुनौती: {focus_label} | लक्ष्य: {goals}",
-                f"नाम विकल्प: {variations}",
-                "इस पहचान प्रोफ़ाइल के आधार पर आगे का संरेखण और प्रीमियम मार्गदर्शन तैयार किया गया है।",
-            )
-
-        if section_key == "core_numbers":
-            supportive_numbers = numerology_values.get("supportive_numbers") or numerology_values.get("lucky_numbers") or []
-            fallback_support = [
-                numbers["lifePath"],
-                numbers["birthNumber"],
-                numbers["nameNumber"],
-                numbers["mobileVibration"],
-            ]
-            support_candidates = supportive_numbers or [value for value in fallback_support if value]
-            support_text = _format_number_list(sorted(set(support_candidates)), "1, 3, 5")
-            return (
-                f"मुख्य अंक: मूलांक {numbers['birthNumber']}, भाग्यांक {numbers['lifePath']}, नाम अंक {numbers['nameNumber']}, मोबाइल कंपन {numbers['mobileVibration']}।",
-                f"डेस्टिनी समर्थन अंक: {support_text}",
-                "मुख्य अंकों का संतुलन निर्णय, अनुशासन और पहचान ऊर्जा को स्थिर रखता है।",
-                "इन अंकों को निर्णय-समय, तारीख और संचार ताल में प्राथमिकता दें।",
-            )
-
-        if section_key == "advanced_name_numerology":
-            name_number = numbers["nameNumber"]
-            traits = _number_traits(name_number)
-            return (
-                f"उन्नत नाम अंक {name_number} आपकी पहचान, प्रभाव और सार्वजनिक छवि की दिशा तय करता है।",
-                f"ताकत: {traits['strength']} के कारण अभिव्यक्ति गहरी और असरदार रहती है।",
-                f"जोखिम: {traits['risk']} बढ़ने पर पहचान में अस्थिरता आ सकती है।",
-                f"क्रिया: {traits['action']} और संचार/हस्ताक्षर में एकरूपता रखें।",
-            )
-
-        if section_key == "karmic_name_analysis":
-            name_number = numbers["nameNumber"]
-            weakest = _safe_text(derived_scores.get("weakest_area") or "अनुशासन")
-            return (
-                f"कर्मिक नाम विश्लेषण नाम अंक {name_number} के साथ आपकी सीखने की दिशा दिखाता है।",
-                f"कर्मिक संकेत: {weakest} पर ध्यान देने से नाम ऊर्जा स्थिर होती है।",
-                "असंतुलन रहने पर वही पैटर्न बार-बार दोहरता है।",
-                "हर 7 दिनों में एक सुधार क्रिया तय कर उसका ट्रैक रखें।",
-            )
-
-        if section_key == "planetary_name_support_mapping":
-            planet_hi = PLANET_HI_MAP.get(str(dominant_planet), _safe_text(dominant_planet) or "ग्रह संकेत")
-            element_hi = ELEMENT_HI_MAP.get(str(dominant_element), _safe_text(dominant_element) or "तत्व संकेत")
-            return (
-                f"नाम ऊर्जा के लिए सहायक ग्रह {planet_hi} और तत्व {element_hi} प्रमुख माने जाते हैं।",
-                "सही ग्रह-समर्थन नाम प्रभाव और निर्णय स्पष्टता बढ़ाता है।",
-                "असंतुलन होने पर पहचान ऊर्जा बिखर सकती है।",
-                "ग्रह-अनुरूप रंग और दिनचर्या को प्राथमिकता दें।",
-            )
-
-        if section_key == "multi_name_correction_options":
-            variations = _name_variation_lines(normalized_input)
-            variation_line = _join_items(variations, "स्वर जोड़ना / उच्चारण सरल करना / नाम की लंबाई संतुलित रखना")
-            return (
-                "बहु-नाम सुधार विकल्प पहचान ऊर्जा को स्थिर करने हेतु दिए गए हैं।",
-                f"विकल्प: {variation_line}",
-                "बड़े बदलाव से पहले छोटे परीक्षण करें।",
-                "2-3 विकल्प चुनकर 21 दिन का व्यवहारिक ट्रायल करें।",
-            )
-
-        if section_key == "name_optimization_scoring":
-            score = derived_scores.get("dharma_alignment_score")
-            band = _score_band_label(score)
-            score_text = score if score is not None else "निश्चित नहीं"
-            return (
-                f"नाम अनुकूलन स्कोर: {score_text} ({band})।",
-                "उच्च स्कोर पहचान ऊर्जा को स्थिर और प्रभावी बनाता है।",
-                "कम स्कोर में सुधार की प्राथमिकता बढ़ती है।",
-                "स्कोर सुधार हेतु नाम-विकल्प और उपयोग-नियम साथ रखें।",
-            )
-
-        if section_key == "prefix_suffix_advanced_logic":
-            name_number = numbers["nameNumber"]
-            hint = "कठोर कंपन को नरम करने हेतु स्वरों का संयोजन उपयोगी रहता है।" if name_number in (4, 8) else "स्पष्ट उच्चारण अक्षर पहचान ऊर्जा मजबूत करते हैं।"
-            return (
-                "उन्नत प्रिफिक्स/सुफिक्स तर्क नाम ऊर्जा को सूक्ष्म स्तर पर संतुलित करता है।",
-                hint,
-                "गलत अक्षर जोड़ने से नाम ऊर्जा अस्थिर हो सकती है।",
-                "छोटे अक्षर-समायोजन से शुरुआत करें और प्रभाव ट्रैक करें।",
-            )
-
-        if section_key == "mobile_numerology_advanced":
-            mobile_total = mobile.get("mobile_total")
-            dominant_digits = mobile.get("dominant_digits") or []
-            dominant_text = _format_number_list(dominant_digits, "उपलब्ध नहीं")
-            vibration = numbers["mobileVibration"]
-            return (
-                f"उन्नत मोबाइल विश्लेषण: कुल योग {mobile_total or 'निश्चित नहीं'}, कंपन {vibration}, प्रमुख अंक {dominant_text}।",
-                "यह कंपन आपकी प्रतिक्रिया शैली और निर्णय लय तय करता है।",
-                "अनुशासन कमजोर होने पर गति बिखर सकती है।",
-                "मोबाइल उपयोग स्लॉट और निर्णय समय तय रखें।",
-            )
-
-        if section_key == "mobile_digit_micro_analysis":
-            missing_digits = mobile.get("missing_digits") or []
-            repeating_digits = mobile.get("repeating_digits") or []
-            repeating_text = ", ".join(
-                f"{item.get('digit')}({item.get('count')} बार)"
-                for item in repeating_digits
-                if isinstance(item, dict) and item.get("digit")
-            )
-            return (
-                f"सूक्ष्म विश्लेषण: अनुपस्थित अंक {_format_number_list(missing_digits, 'कोई नहीं')} | दोहराव {repeating_text or 'कोई प्रमुख दोहराव नहीं'}।",
-                "माइक्रो पैटर्न आपके छोटे निर्णयों पर असर डालते हैं।",
-                "अनुपस्थित अंक संबंधित कौशल को कमजोर कर सकते हैं।",
-                "हर अनुपस्थित अंक के लिए 1 सरल अभ्यास तय करें।",
-            )
-
-        if section_key == "mobile_energy_forecasting":
-            vibration = numbers["mobileVibration"]
-            personal_year = numbers.get("personalYear") or numerology_values.get("personal_year")
-            return (
-                f"मोबाइल ऊर्जा पूर्वानुमान: वर्तमान कंपन {vibration} से अगले चक्र की दिशा तय होती है।",
-                f"व्यक्तिगत वर्ष {personal_year or 'निश्चित नहीं'} के साथ तालमेल रखने पर ऊर्जा स्थिर रहती है।",
-                "असंतुलन से निर्णय गति और फोकस में उतार-चढ़ाव आ सकता है।",
-                "हर माह के पहले सप्ताह में निर्णय योजना बनाएं।",
-            )
-
-        if section_key == "name_mobile_alignment":
-            name_number = numbers["nameNumber"]
-            vibration = numbers["mobileVibration"]
-            label = "उच्च सामंजस्य" if name_number == vibration else "आंशिक सामंजस्य" if abs(name_number - vibration) <= 2 else "मिश्रित सामंजस्य"
-            return (
-                f"नाम अंक {name_number} और मोबाइल कंपन {vibration} के बीच {label} दिखता है।",
-                "सामंजस्य होने पर पहचान और संचार दोनों स्थिर रहते हैं।",
-                "मिश्रित सामंजस्य में प्रयास अधिक लगता है।",
-                "मोबाइल उपयोग समय और नाम उपयोग में एकरूपता रखें।",
-            )
-
-        if section_key == "dob_name_alignment":
-            return (
-                f"जन्मतिथि (मूलांक {numbers['birthNumber']}, भाग्यांक {numbers['lifePath']}) और नाम अंक {numbers['nameNumber']} का गहरा संरेखण दिखता है।",
-                "अच्छा संरेखण निर्णय और पहचान स्थिरता बढ़ाता है।",
-                "कमज़ोर संरेखण होने पर नाम सुधार प्राथमिक बनता है।",
-                "नाम विकल्पों का जन्म-अंक के साथ मिलान करें।",
-            )
-
-        if section_key == "dob_mobile_alignment":
-            status = _safe_text((numerology_values.get("mobile_analysis") or {}).get("compatibility_status") or "neutral")
-            label = _alignment_label(status)
-            return (
-                f"जन्मतिथि और मोबाइल कंपन के बीच {label} दिखता है।",
-                "संतुलन होने पर निर्णय गति स्थिर रहती है।",
-                "असंतुलन में प्रतिक्रिया-आधारित निर्णय बढ़ सकते हैं।",
-                "महत्वपूर्ण निर्णय लिखित पुष्टि के साथ लें।",
-            )
-
-        if section_key == "full_system_alignment_score":
-            scores = [
-                derived_scores.get("life_stability_index"),
-                derived_scores.get("confidence_score"),
-                derived_scores.get("dharma_alignment_score"),
-            ]
-            avg = None
-            valid_scores = [value for value in scores if isinstance(value, (int, float))]
-            if valid_scores:
-                avg = round(sum(valid_scores) / len(valid_scores))
-            band = _score_band_label(avg)
-            mulank = numbers["birthNumber"]
-            bhagyank = numbers["lifePath"]
-            name_number = numbers["nameNumber"]
-            mobile = numbers["mobileVibration"]
-            return (
-                f"पूर्ण सिस्टम एलाइनमेंट स्कोर: {avg if avg is not None else 'निर्धारित नहीं'} ({band})।",
-                f"मूलांक {mulank}, भाग्यांक {bhagyank}, नाम अंक {name_number} और मोबाइल कंपन {mobile} का संयुक्त संतुलन यह स्कोर बनाता है।",
-                "उच्च स्कोर निर्णय-लय और पहचान-ऊर्जा में स्थिरता को दर्शाता है।",
-                "यदि स्कोर मध्यम/कम है तो दिनचर्या और निर्णय अनुशासन के लिखित नियम अपनाएं।",
-            )
-
-        if section_key == "strength_vs_risk_matrix":
-            strongest = _safe_text(derived_scores.get("strongest_area") or "मुख्य ताकत")
-            weakest = _safe_text(derived_scores.get("weakest_area") or "मुख्य जोखिम")
-            mulank = numbers["birthNumber"]
-            bhagyank = numbers["lifePath"]
-            return (
-                f"ताकत बनाम जोखिम: ताकत {strongest}, जोखिम {weakest}।",
-                f"ताकत {strongest} को मूलांक {mulank} की ऊर्जा समर्थन देती है।",
-                f"जोखिम {weakest} भाग्यांक {bhagyank} के दबाव में बढ़ सकता है।",
-                "साप्ताहिक समीक्षा में ताकत-जोखिम का 1-पेज ट्रैक रखें।",
-            )
-
-        if section_key == "life_area_scores":
-            health = derived_scores.get("emotional_regulation_index")
-            wealth = derived_scores.get("financial_discipline_index")
-            stability = derived_scores.get("life_stability_index")
-            confidence = derived_scores.get("confidence_score")
-            return (
-                "जीवन-क्षेत्र स्कोर वर्तमान ऊर्जा संतुलन का स्पष्ट संकेत देते हैं।",
-                f"स्वास्थ्य: {health if health is not None else 'निश्चित नहीं'} | धन: {wealth if wealth is not None else 'निश्चित नहीं'}",
-                f"स्थिरता: {stability if stability is not None else 'निश्चित नहीं'} | आत्मविश्वास: {confidence if confidence is not None else 'निश्चित नहीं'}",
-                "कम स्कोर वाले क्षेत्र पर प्राथमिक सुधार लागू करें।",
-            )
-
-        if section_key == "mulank_deep_analysis":
-            traits = _number_traits(numbers["birthNumber"])
-            return (
-                f"मूलांक {numbers['birthNumber']} का गहन विश्लेषण आपकी कर्मिक शैली दिखाता है।",
-                f"ताकत: {traits['strength']} आपके कार्य-तरीके को स्थिर करती है।",
-                f"जोखिम: {traits['risk']} बढ़ने पर निर्णय असंगति बढ़ती है।",
-                f"क्रिया: {traits['action']} और अनुशासन नियम तय करें।",
-            )
-
-        if section_key == "bhagyank_destiny_roadmap":
-            traits = _number_traits(numbers["lifePath"])
-            return (
-                f"भाग्यांक {numbers['lifePath']} डेस्टिनी रोडमैप आपकी दीर्घ दिशा तय करता है।",
-                f"ताकत: {traits['strength']} से लक्ष्य पर टिके रहना आसान होता है।",
-                f"जोखिम: {traits['risk']} बढ़ने पर दिशा बदल सकती है।",
-                f"क्रिया: {traits['action']} और त्रैमासिक समीक्षा रखें।",
-            )
-
-        if section_key == "lo_shu_grid_advanced":
-            lo_shu = numerology_values.get("loshu_grid") or {}
-            missing = lo_shu.get("missing_numbers") or []
-            grid_counts = lo_shu.get("grid_counts") or {}
-            repeating = [num for num, count in grid_counts.items() if int(count or 0) > 1]
-            return (
-                f"उन्नत लो-शू: अनुपस्थित {_format_number_list(missing, 'कोई नहीं')} | दोहराव {_format_number_list(repeating, 'कोई नहीं')}।",
-                "यह ग्रिड कर्मिक गैप और सक्रिय ऊर्जा दोनों दिखाता है।",
-                "अनुपस्थित अंक संबंधित क्षेत्र में धीमापन ला सकते हैं।",
-                "लक्षित अभ्यास और अनुशासन से गैप भरें।",
-            )
-
-        if section_key == "planetary_influence_mapping":
-            planet_hi = PLANET_HI_MAP.get(str(dominant_planet), _safe_text(dominant_planet) or "ग्रह संकेत")
-            element_hi = ELEMENT_HI_MAP.get(str(dominant_element), _safe_text(dominant_element) or "तत्व संकेत")
-            return (
-                f"ग्रह प्रभाव: {planet_hi} और तत्व {element_hi} का प्रभुत्व दिखता है।",
-                "यह प्रभाव निर्णय, अनुशासन और भावनात्मक टोन पर असर डालता है।",
-                "असंतुलन होने पर प्रतिक्रिया तेज़ हो सकती है।",
-                "ग्रह-अनुरूप दिनचर्या और रंग अपनाएँ।",
-            )
-
-        if section_key == "current_planetary_phase":
-            phases = ["स्थिरता चरण", "विकास चरण", "समीक्षा चरण", "पुनर्संरचना चरण"]
-            idx = (numbers["lifePath"] + numbers["nameNumber"]) % len(phases)
-            return (
-                f"वर्तमान ग्रह चरण: {phases[idx]}।",
-                "यह चरण निर्णय गति और ऊर्जा-प्रवाह को परिभाषित करता है।",
-                "गलत चरण में आक्रामक निर्णय जोखिम बढ़ाते हैं।",
-                "चरण के अनुसार छोटे लक्ष्य तय करें।",
-            )
-
-        if section_key == "upcoming_transit_highlights":
-            supportive_numbers = numerology_values.get("supportive_numbers") or numerology_values.get("lucky_numbers") or []
-            support_text = _format_number_list(supportive_numbers, "उपलब्ध नहीं")
-            return (
-                "आगामी गोचर संकेत अगले कुछ चक्रों में अवसर की दिशा बताते हैं।",
-                f"शुभ अंक {support_text} वाले समय-खिड़की में निर्णय बेहतर रहते हैं।",
-                "बिना तैयारी के तेज़ निर्णय जोखिम बढ़ा सकते हैं।",
-                "हर माह 2 निर्णय-खिड़कियाँ पहले से तय करें।",
-            )
-
-        if section_key == "personal_year_analysis":
-            personal_year = numbers.get("personalYear") or numerology_values.get("personal_year")
-            return (
-                f"व्यक्तिगत वर्ष विश्लेषण: वर्तमान वर्ष {personal_year or 'निश्चित नहीं'} आपकी सीखने की दिशा तय करता है।",
-                "सही प्राथमिकता रखने पर ऊर्जा स्थिर रहती है।",
-                "अधिक लक्ष्य लेने पर लाभ बिखर सकता है।",
-                "वर्ष के लिए 3 प्राथमिक लक्ष्य तय करें।",
-            )
-
         if section_key == "monthly_cycle_analysis":
+            personal_year = numbers.get("personalYear") or numerology_values.get("personal_year")
             return (
-                "मासिक चक्र विश्लेषण महीने-दर-महीने ऊर्जा बदलाव दिखाता है।",
-                "हर महीने की शुरुआत में प्राथमिक कार्य तय करें।",
-                "अंतिम सप्ताह में समीक्षा न होने पर चक्र टूटता है।",
-                "मासिक समीक्षा को स्थायी नियम बनाएं।",
+                f"????? ???? ???????? ????????? ???? {personal_year or '??????? ????'} ?? ?????? ??? ?? ?????? ?? ????? ?? ??? ??????? ???? ???",
+                "?? ????? ???? ?????? ?? ???????? ?? ??? ???? ??? ????; ??? ????? ??? ?? ??? ????? ???? ???, ??? ?????? ??? ???????, ????? ?? ????????? ??????? ?????? ???? ???",
+                "??? ?? ???? ???? ?? ?? ?????-??? ???? ?????? ?? ?????-??? ?????? ?? ??? ?? ??????? ??? ??? ?? ???? ???? ????",
+                "????? ???? ???? ?? ?? ?? ???? ?? ?? ???? ?? ??? ?????? ??, ????? ???? ??, ???? ???? ?? ?? ???? ?????? ???? ???",
             )
-
         if section_key == "critical_decision_windows":
-            supportive_numbers = numerology_values.get("supportive_numbers") or numerology_values.get("lucky_numbers") or []
-            support_text = _format_number_list(supportive_numbers, "उपलब्ध नहीं")
             return (
-                "महत्वपूर्ण निर्णय समय-खिड़कियाँ आपके नंबर पैटर्न पर आधारित हैं।",
-                f"शुभ अंक {support_text} वाली तिथियों को प्राथमिकता दें।",
-                "जल्दबाज़ी में निर्णय जोखिम बढ़ा सकती है।",
-                "निर्णय से पहले 1-पेज योजना अनिवार्य रखें।",
+                "?????????? ??????-????? ?? ?????? ?? ?? ??? ?????? ???? ??? ????? ?? ????, ????? ??? ??? ?? ?? ?? ?????? ??????????? ?? ???? ???",
+                "?? ????? ?? ?????? ???? ?? ????? ????, ????? ?? ????? ?? ?? ?? ??? ???? ??, ?? ????????? ???? ?? ?? ?? ???? ??????? ?????? ???? ???",
+                "??? ??? ?? ???? ??? ?????? ????? ????? ?? ???? ????, ????? ?????????, ???? ?? ????? ?????? ?????? ?? ?????? ???? ???",
+                "?? ???? ?????? ?? ??? ?? ??? ???? ????: ????????, ?????, ??????????? ?? ??? ????? ????",
             )
-
         if section_key == "wealth_cycle_analysis":
-            wealth = derived_scores.get("financial_discipline_index")
-            band = _score_band_label(wealth)
+            income = _safe_text(normalized_input.get("incomeRangeMonthly") or "????? ????")
+            debt = _safe_text(normalized_input.get("debtRange") or "????? ????")
             return (
-                f"धन चक्र विश्लेषण: स्कोर {wealth if wealth is not None else 'निश्चित नहीं'} ({band})।",
-                "सही चक्र में निवेश और बचत स्थिर रहती है।",
-                "अनुशासन कमजोर होने पर दबाव बढ़ता है।",
-                "हर सप्ताह बजट समीक्षा रखें।",
+                f"?? ???? ???????? ?? {income} ?? ?? {debt} ?? ???? ??????? ?????? ?? ??? ????, ????? ???? ????-?? ?? ??????-?????? ?? ?????? ?? ??? ????? ???",
+                "?? ????? ?? ???????? ?? ????? ?? ?? ?? ???? ???? ??? ??? ???? ??? ???, ?????, ???? ????? ?? ???? ????????? ???? ???",
+                "??? ??-??????, ?????-???? ?? ???? ?? ??? ??-????? ?? ??????? ?? ??? ?? ???? ????? ?? ?? ??????? ???? ??? ?? ???? ???",
+                "?????? ???????? ?? ????? ???? ?? ????? ?????-????????? ???????-????, ??? ???? ?? ??-???? ???? ?? ???????",
             )
-
         if section_key == "career_growth_timeline":
-            confidence = derived_scores.get("confidence_score")
-            band = _score_band_label(confidence)
+            industry = _safe_text(normalized_input.get("industry") or normalized_input.get("occupation") or "??????? ???????")
             return (
-                f"करियर विकास टाइमलाइन: आत्मविश्वास स्कोर {confidence if confidence is not None else 'निश्चित नहीं'} ({band})।",
-                "स्थिर आत्मविश्वास से प्रगति गति बढ़ती है।",
-                "अनिश्चितता में दिशा बार-बार बदल सकती है।",
-                "प्रत्येक तिमाही में 1 मुख्य करियर लक्ष्य तय करें।",
+                f"????? ????? ???????? ?????? {industry} ?? ?????? ??? ?? ?????? ?? ?? ???? ?????? ????? ????? ?? ????, ????? ??????? ????????? ?? ???? ???",
+                "?? ????? ???? ??, ?????? ?? ????? ?? ???? ?? ??? ?? ????? ?? ?????? ???? ?? ???? ????, ???????, ??????????? ?? ?????????? ???-??? ??? ?? ????? ????",
+                "??? ??????? ????? ?? ??? ?? ??? ????? ???? ???? ???? ?????? ?????? ???? ?? ???????? ?? ????-??????? ??? ???? ? ???? ???",
+                "???? ??? ????? ??? ???-??? ?????: ???? ????? ??, ???? ?????? ?? ?? ???? ?????????? ?????? ???",
             )
-
         if section_key == "relationship_timing_patterns":
-            rel = derived_scores.get("emotional_regulation_index")
-            band = _score_band_label(rel)
+            relationship_status = _safe_text(normalized_input.get("relationshipStatus") or "????????")
             return (
-                f"संबंध समय-पैटर्न: भावनात्मक संतुलन स्कोर {rel if rel is not None else 'निश्चित नहीं'} ({band})।",
-                "सही संवाद समय संबंध स्थिरता बढ़ाता है।",
-                "दबाव में संवाद टालने से दूरी बढ़ सकती है।",
-                "साप्ताहिक संवाद समय तय करें।",
+                f"????? ???-?????? ??????? ?????? {relationship_status} ?? ???? ?? ?? ?????? ??? ?? ??????, ?????, ???? ?? ????????? ???????? ??? ?? ??? ????? ??? ???? ???",
+                "?? ????? ??????? ?? ???? ?? ?????? ???? ????; ?? ????? ?? ?? ??????? ??? ?? ?????? ??? ????, ?? ?????? ?????? ????? ?? ?? ??? ???? ????????? ?? ???? ???",
+                "????????? ??? ?? ?????? ???? ?? ??????? ??? ??? ?? ??? ???? ??? ?? ???? ??, ????? ???????? ????? ?? ???? ?? ???? ???",
+                "??????? ??? ?? ??? ???-???? ????: ????????? ?????? ???? ?? ???? ?? ??, ??? ?? ???????????-????? ????? ?????? ????",
             )
-
-        if section_key == "dynamic_lucky_numbers":
-            derived_lucky = _derive_premium_lucky_numbers(numbers, derived_scores, numerology_values)
-            support_text = _format_number_list(derived_lucky, "1, 3, 5")
-            return (
-                f"गतिशील शुभ अंक: {support_text}।",
-                "ये अंक मूलांक, भाग्यांक, नाम और मोबाइल कंपन के संयुक्त संकेत पर आधारित हैं।",
-                "इनका उपयोग मीटिंग, लॉंच या निर्णय-समय में प्राथमिकता से करें।",
-                "अति-निर्भरता से बचें और संदर्भ अनुसार चुनें।",
-            )
-
-        if section_key == "situational_caution_numbers":
-            lucky = _derive_premium_lucky_numbers(numbers, derived_scores, numerology_values)
-            cautions = _derive_premium_caution_numbers(lucky, numbers, derived_scores)
-            caution_text = _format_number_list(cautions, "4, 8")
-            status = _safe_text(derived_scores.get("risk_band") or "सुधार योग्य")
-            return (
-                f"परिस्थितिजन्य सावधानी अंक: {caution_text}।",
-                f"कारण: वर्तमान जोखिम बैंड {status} है, इसलिए इन अंकों पर अतिरिक्त जांच रखें।",
-                "बिना तैयारी के उपयोग निर्णय दबाव बढ़ा सकता है।",
-                "दोहरा सत्यापन और समय-सीमा नियम अपनाएं।",
-            )
-
-        if section_key == "neutral_number_strategy_usage":
-            lucky = _derive_premium_lucky_numbers(numbers, derived_scores, numerology_values)
-            cautions = _derive_premium_caution_numbers(lucky, numbers, derived_scores)
-            neutral_numbers = _derive_premium_neutral_numbers(lucky, cautions)
-            neutral_text = _format_number_list(neutral_numbers, "2, 6")
-            return (
-                f"तटस्थ अंक रणनीति: {neutral_text}।",
-                "ये अंक सामान्य कार्यों और बैकअप निर्णयों में सुरक्षित रहते हैं।",
-                "लंबी अवधि में इन्हें स्थिरता बनाए रखने के लिए उपयोग करें।",
-                "विशेष अवसरों पर प्राथमिकता शुभ अंकों को दें।",
-            )
-
-        if section_key == "color_strategy":
-            colors = _normalize_color_list(guidance_colors, COLOR_MAP.get(numbers["mobileVibration"] or 5, ["हल्का पीला", "सफेद"]))
-            color_text = ", ".join(str(item) for item in colors) if colors else "हल्का पीला, सफेद"
-            return (
-                f"रंग रणनीति: {color_text} आपके ग्रह और संख्या पैटर्न के अनुरूप हैं।",
-                "सही रंग फोकस और निर्णय स्पष्टता बढ़ाते हैं।",
-                "असंगत रंग ऊर्जा बिखेर सकते हैं।",
-                "कपड़े, कार्य-स्थान और मोबाइल में यही रंग रखें।",
-            )
-
-        if section_key == "energy_objects_recommendation":
-            base_number = numbers.get("nameNumber") or numbers.get("lifePath") or numbers.get("mobileVibration") or 5
-            obj_name, obj_reason, obj_usage = ENERGY_OBJECT_MAP.get(int(base_number), ENERGY_OBJECT_MAP[5])
-            return (
-                f"ऊर्जा वस्तु सुझाव: {obj_name}।",
-                f"कारण: {obj_reason}।",
-                f"उपयोग: {obj_usage}।",
-                "नियमित उपयोग से प्रभाव अधिक स्थिर रहता है।",
-            )
-
-        if section_key == "advanced_remedies_engine":
-            base_number = numbers.get("nameNumber") or numbers.get("lifePath") or numbers.get("mobileVibration") or 5
-            name_hint = _premium_name_correction_hint(int(base_number))
-            lucky = _derive_premium_lucky_numbers(numbers, derived_scores, numerology_values)
-            lucky_text = _format_number_list(lucky, "1, 3, 5")
-            mantra = MANTRA_HI_MAP.get(int(base_number), "ॐ शांति")
-            direction = DIRECTION_MAP.get(int(base_number), "पूर्व")
-            space_hint = SPACE_ALIGNMENT_MAP.get(int(base_number), "कार्य-स्थान को सरल और साफ रखें।")
-            return (
-                "उन्नत उपाय इंजन पहचान, नंबर और ग्रह-संतुलन को एक सिस्टम की तरह जोड़ता है।",
-                f"नाम सुधार: {name_hint}",
-                f"नंबर उपयोग रणनीति: शुभ अंक {lucky_text} को समय/तारीख/निर्णय में प्राथमिकता दें।",
-                f"मंत्र (अंक + ग्रह): {mantra} | दिशा मार्गदर्शन: {direction} | स्पेस एलाइनमेंट: {space_hint}",
-            )
-
         if section_key == "business_brand_naming":
             return (
-                "व्यवसाय/ब्रांड नाम सुझाव पहचान और बाज़ार प्रभाव को स्थिर करते हैं।",
-                "नाम में स्पष्ट उच्चारण और संतुलित कंपन प्राथमिक रखें।",
-                "अत्यधिक जटिल नाम प्रभाव कम कर सकते हैं।",
-                "2-3 नाम विकल्पों का तुलनात्मक मिलान करें।",
+                "??????? ?? ?????? ?? ??? ???? ??? ???? ????? ???? ???? ????; ?? ?????? ??? ???? ?????, ???? ?? ?????? ?? ???? ?????? ???? ???",
+                "?? ????? ?? ???????? ??? ??? ??????? ?? ?? ?????, ?????, ?????? ???????? ?? ???????-?????? ?? ??? ?????? ??? ????",
+                "???? ????, ??????? ?????? ?? ??????? ??? ??????? ???? ?? ??? ???? ???, ?? ???? ??? ??? ????????? ????? ???? ??? ?????",
+                "?????? ??? ????? ??? ??? ???????? ????: ???? ??? ??? ??? ??? ??????, ???? ?? ??? ?????, ?? ???? ?? ???? ????-????????? ?? ??? ???? ???",
             )
-
         if section_key == "signature_energy_analysis":
             return (
-                "हस्ताक्षर ऊर्जा विश्लेषण पहचान और निर्णय टोन को स्थिर करता है।",
-                "स्थिर हस्ताक्षर से भरोसा और स्पष्टता बढ़ती है।",
-                "बार-बार बदलाव से प्रभाव कम होता है।",
-                "एक समान हस्ताक्षर शैली बनाए रखें।",
+                "????????? ????? ???????? ?? ?????? ?? ?? ?? ???????????, ????????? ?? ??????? ???????? ?? ??? ??? ????? ??? ???? ????",
+                "????????? ?? ??????? ????? ?????? ?? ???????, ????-???????? ?? ????????? ?????????? ?? ????? ?? ????? ???? ???",
+                "???-??? ???? ?????, ???? ??? ??? ????????? ???? ?? ??????? ?????? ????????? ????? ???? ?? ?????? ?? ????? ?? ???? ???",
+                "?? ??? ????????? ?????? ???? ?? ????? ??? ??? ???? ? ??, ?? ?? ??? ???? ?? ???? ???? ?? ???? ????? ?? ?????? ?? ???????",
             )
-
         if section_key == "mobile_optimization_strategy":
             return (
-                "मोबाइल अनुकूलन रणनीति नंबर और उपयोग अनुशासन को जोड़ती है।",
-                "सही कंपन के साथ समय-सीमा तय होने पर परिणाम स्थिर रहते हैं।",
-                "अनियमित उपयोग से ऊर्जा बिखर सकती है।",
-                "दैनिक दो उपयोग विंडो और साप्ताहिक समीक्षा रखें।",
+                "?????? ??????? ?????? ?? ???????? ???? ????? ?? ???? ?????-?????? ?? ??????? ??, ??????? ?? ??? ?????? ?????? ?? ???? ??????? ??? ???? ???",
+                "?? ????? ???? ???? ?? ???, ?????, ???????? ?? ?????? ????? ?? ??? ??????? ???? ?? ?????????? ?????? ?? ???????? ???",
+                "??? ?????? ????? ????, ?????? ?? ?????????? ????? ?? ????? ???? ?? ???? ??????, ???? ?? ???????????-?????? ???????? ??? ???? ???? ???",
+                "?????-?????, notification ??????, call priority ?? deep-work ??? ???-??? ?? ???? ?? ????? ?? ????? ??????????? ????? ???",
             )
-
         if section_key == "life_strategy_recommendations":
             return (
-                "जीवन रणनीति सुझाव में शॉर्ट-टर्म, मिड-टर्म और लॉन्ग-टर्म दिशा शामिल है।",
-                "शॉर्ट-टर्म: दिनचर्या स्थिर करें और फोकस नियम रखें।",
-                "मिड-टर्म: तिमाही लक्ष्य और समीक्षा लागू करें।",
-                "लॉन्ग-टर्म: पहचान और निर्णय प्रणाली को स्थायी बनाएं।",
+                "???? ?????? ????? ???? ????????? ?? ??????????? ???? ??? ????? ???, ???? ??????????? ???? ??? ???? ? ?? ????",
+                "???? ???? ??? ???????, ????? ???? ??? ?????? ?? ????? ???? ??? ?????-????? ????? ?? ????? ?? ????? ????? ???",
+                "??? ??????? ?? ??? ?? ???? ??????? ?? ????? ???? ?? ?? ?????? ?????? ?? ???? ??, ?? ????? ???? ?????",
+                "?????? ?? ??? ????? ??? ??????: ??? ???? ????? ??, ???? ??? ??? ???? ????? ??, ?? ???????? ??? ??? ????? ?? ?????? ???? ???",
             )
-
         if section_key == "priority_action_plan":
             return (
-                "प्राथमिक कार्य योजना क्रमबद्ध सुधार के लिए है।",
-                "1) दिनचर्या स्थिर करें  2) साप्ताहिक समीक्षा रखें  3) निर्णय समय तय करें",
-                "अधूरी योजना से गति धीमी पड़ सकती है।",
-                "21 दिनों तक यह प्राथमिक क्रम लागू रखें।",
+                "???????? ????? ????? ?????????????? ?? ???? ????, ????? ??????????? ?? ?????? ???? ?? ???? ????? ???? ???? ?? ???? ???",
+                "?? ????? ?? ???????? ???? ??? ??? ??? ?? ???? ?? ?? ???? ??????? ??? ???? ???? ????????, ??????? ?? ?????? ???????? ?? ?????",
+                "????? ?? ????? ????? ?? ?? ??? ???? ????, ??????? ?? ??-????? ?? ?????? ??? ??? ???? ????",
+                "???? ??? ??????? ????? ????, ????? ??????? ????? ???? ?? ????? ??????-???????? ??????? ???? ?????",
             )
-
         if section_key == "risk_alerts_and_mitigation":
             return (
-                "जोखिम चेतावनी और निवारण आपके कमजोर क्षेत्र पर आधारित है।",
-                "जोखिम: अनुशासन टूटना, निर्णय विलंब, और संचार बिखराव।",
-                "निवारण: लिखित योजना, समय-ब्लॉक, और साप्ताहिक समीक्षा।",
-                "प्रत्येक जोखिम के लिए 1 कार्रवाई तय करें।",
+                "????? ??????? ?? ?????? ????? ?? ??????? ?? ????? ????? ?? ???? ???? ??????? ??????? ????? ??? ??? ????? ??? ?? ???? ?? ??? ??? ???? ???",
+                "???? ????? ?? ???? ?? ????, ????? ?? ???????????? ??? ?????? ??????? ????? ??, ?????? ??????? ???? ??, ????? ??????? ?? ?? ???? ????? ??? ???? ???",
+                "???? ???? ???? ?? ???? ?? ?? ??????? ????? ?? ???? ????????? ?????? ????? ??, ???? ???? ????? ????? ??????, ??? ?? ???? ?? ????? ???? ???",
+                "?? ????? ?? ????? ?? ??????-???? ?????: ????? ???? ??, ???? ???? ??, ?? ????? ?? ????? ???-?? ?????-?????? ???? ???",
             )
-
         if section_key == "premium_summary_narrative":
-            strongest = _safe_text(derived_scores.get("strongest_area") or "मुख्य ताकत")
-            weakest = _safe_text(derived_scores.get("weakest_area") or "मुख्य सुधार")
+            strongest = _safe_text(derived_scores.get("strongest_area") or "????? ????")
+            weakest = _safe_text(derived_scores.get("weakest_area") or "????? ?????")
             mulank = numbers["birthNumber"]
             bhagyank = numbers["lifePath"]
             name_number = numbers["nameNumber"]
             mobile = numbers["mobileVibration"]
             return (
-                f"प्रीमियम समापन: मूलांक {mulank}, भाग्यांक {bhagyank}, नाम अंक {name_number} और मोबाइल कंपन {mobile} आपके निर्णय पैटर्न को तय करते हैं।",
-                f"मुख्य ताकत {strongest} है; सुधार का प्राथमिक बिंदु {weakest} है।",
-                "नाम-उपयोग और मोबाइल-अनुशासन एक साथ रखें तो परिणाम स्थिर रहते हैं।",
-                "अगले 21 दिनों में एक प्राथमिक सुधार क्रिया लगातार लागू करें।",
+                f"?? ???????? ????? ?? ??? ?? ?? ?? ?????? {mulank}, ???????? {bhagyank}, ??? ??? {name_number} ?? ?????? ???? {mobile} ???? ????-?????? ?? ???-??? ????, ????? ?? ??????? ??????? ?? ??? ???????? ???? ????",
+                f"???? ????? ???? {strongest} ??, ????? ?????? ?? ?????? ???? ?? ??????; ???? ????? ?????-????? {weakest} ??, ????? ??????? ??? ?? ??? ???? ?? ??????",
+                "???? ??????? ?? ????? ???? ?? ?? ??? ?????? ?? ????? ?? ?????, ???, ??????? ?? ?????? ??-????? ?? ??????? ????, ????? ?? ?? ???? ??? ????? ???????",
+                "???? 21 ????? ?? ??? ?? ?? ???????? ????? ????? ?? ???? ??? ?????? ?? ??? ????? ?? ?????? ???? ???? ????? ????? ?? ??? ????? ?????",
             )
 
     if section_key == "executive_summary":
@@ -2693,7 +3007,7 @@ def _section_text(
 
     return (
         f"{SECTION_TITLES.get(section_key, section_key)} के लिए निर्धारक संकेत उपलब्ध हैं।",
-        "मुख्य ताकत तभी परिणाम देती है जब कार्यान्वयन संरचित रहे।",
+        "परिणाम तब उभरते हैं जब संकेतों को व्यवहारिक ढाँचे में बदला जाए।",
         "समीक्षा अनुशासन टूटने पर जोखिम बढ़ता है।",
         "साप्ताहिक एक सुधार क्रिया तय करें और निरंतरता ट्रैक करें।",
     )
@@ -2729,7 +3043,7 @@ def build_fallback_section(
         if premium_summary:
             summary = premium_summary
     if plan_key == "enterprise" and section_key not in PREMIUM_TRAIT_EXCLUDE:
-        premium_strength, premium_risk, premium_action = _premium_dynamic_traits(
+        premium_strength, premium_risk, premium_action = _premium_enterprise_body_blocks(
             section_key=canonical_section_key,
             numerology_values=numerology_values,
             normalized_input=normalized_input,
@@ -2744,9 +3058,10 @@ def build_fallback_section(
             canonical_section_key,
             SECTION_METRICS.get(canonical_section_key, ["confidence_score", "life_stability_index"]),
         )
+        score_highlights = _premium_highlights(canonical_section_key, derived_scores, metric_keys)
     else:
         metric_keys = SECTION_METRICS.get(canonical_section_key, ["confidence_score", "life_stability_index"])
-    score_highlights = _highlights(derived_scores, metric_keys)
+        score_highlights = _highlights(derived_scores, metric_keys)
     loaded_energies = [item["label"] for item in score_highlights]
     return {
         "sectionKey": section_key,

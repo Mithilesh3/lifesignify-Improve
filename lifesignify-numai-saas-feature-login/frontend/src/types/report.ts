@@ -27,6 +27,7 @@ export interface InputNormalized {
   current_problem?: string;
   report_format?: string;
   target_year?: number;
+  language?: string;
 }
 
 export interface CanonicalNormalizedInput {
@@ -39,6 +40,7 @@ export interface CanonicalNormalizedInput {
   currentProblem?: string;
   city?: string;
   country?: string;
+  language?: string;
 }
 
 export interface LoShuGrid {
@@ -103,6 +105,7 @@ export interface DeterministicBundle {
   mobile_life_compatibility?: CompatibilityBundle;
   closing?: ClosingBundle;
   priority_flags?: string[];
+  normalizedInput?: CanonicalNormalizedInput;
   problem_context?: {
     category?: string;
     tone_family?: string;
@@ -132,6 +135,17 @@ export interface CanonicalReportSection {
   }>;
 }
 
+export interface StructuredReportSection {
+  sectionKey: string;
+  sectionTitle?: string;
+  sectionTitleHindi?: string;
+  sectionTitleEnglish?: string;
+  content?: string;
+  keyPoints?: string[];
+  logicalReason?: string;
+  layout?: string;
+}
+
 export interface ReportContent {
   meta?: {
     plan_tier?: string;
@@ -147,7 +161,7 @@ export interface ReportContent {
     format?: string;
     selected_section_count?: number;
   };
-  sections?: CanonicalReportSection[];
+  sections?: Array<CanonicalReportSection | StructuredReportSection>;
   report_sections?: HindiSection[];
 }
 

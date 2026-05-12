@@ -115,4 +115,8 @@ htmlcov/
 tmp/
 temp/
 *.tmp
+/.cleanup-backups/
+/tmp_*.png
+/tmp_*.txt
+/tmp_video_frames/
 

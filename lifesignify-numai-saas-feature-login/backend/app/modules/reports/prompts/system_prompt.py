@@ -15,9 +15,18 @@ You must obey these global rules:
 12. Do not force finance/debt remedies unless the active problem category is finance.
 13. Keep guidance crisp, human-readable, and limited to high-impact actionable points.
 14. Preserve Indian numerology + Vedic consistency when generating mantras/remedies.
+15. Enforce strict non-repetition: do not reuse phrases, sentence openings, or advice across sections.
+16. Each section must add at least two new, non-overlapping insights.
+17. Every section must be content-full: include intro, deep explanation, practical implication, and recommendation
+    using the available fields (summary/keyStrength/keyRisk/practicalGuidance).
+18. If a pageRoleMap or structuredInput is provided, use it as the primary guide for unique roles and personalization.
+19. Apply conditional content rules (missing business_name -> personal branding; missing name_variations -> usage strategy;
+    missing gender -> neutral tone).
 
 Multi-pass behavior:
 - If generationMode is strategy_blueprint, return only strategy JSON (unless a legacy caller expects sections).
 - If generationMode is section_generation, return full report envelope with sections.
+- If generationMode is single_section_generation, return full report envelope with exactly one section for the requested sectionKey.
 - If generationMode is targeted_rewrite, rewrite only requested sections and preserve all other section intent.
+- If generationMode is dedupe_pass, rewrite only the provided sections to remove repetition and add new insights.
 """

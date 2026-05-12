@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.modules.reports.blueprint import get_bilingual_section_heading, get_section_heading_pair
 from app.modules.reports.metric_labels import to_metric_label
-from app.modules.reports.plan_config import SECTIONS_REQUIRING_LOADED_ENERGIES
+from app.modules.reports.plan_config import ENTERPRISE_SECTIONS, SECTIONS_REQUIRING_LOADED_ENERGIES
 from app.modules.reports.presentation import display_label
 
 FORBIDDEN_STRINGS = {
@@ -69,6 +69,45 @@ DISPLAY_LABELS_HI = {
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 LATIN_RE = re.compile(r"[A-Za-z]")
 HINDI_FALLBACK_TEXT = "यह भाग उपलब्ध इनपुट के आधार पर तैयार किया गया है।"
+PREMIUM_BODY_BANNED_PHRASES: Dict[str, str] = {}
+PREMIUM_NARRATIVE_NORMALIZATIONS = {
+    "unable to focous": "एकाग्रता में कठिनाई",
+    "unable to focus": "एकाग्रता में कठिनाई",
+    "unconsistent": "अनियमितता",
+    "focous": "फोकस",
+    "confindence": "आत्म-विश्वास",
+    "confidance": "आत्म-विश्वास",
+    "decesion": "निर्णय",
+    "strees": "तनाव",
+}
+
+PREMIUM_TARGETED_PAGE_KEYS = {
+    "prefix_suffix_advanced_logic",
+    "mobile_numerology_advanced",
+    "mobile_digit_micro_analysis",
+    "mobile_energy_forecasting",
+    "name_mobile_alignment",
+    "dob_name_alignment",
+    "dob_mobile_alignment",
+    "full_system_alignment_score",
+    "strength_vs_risk_matrix",
+    "life_area_scores",
+    "current_planetary_phase",
+    "upcoming_transit_highlights",
+    "personal_year_analysis",
+    "monthly_cycle_analysis",
+    "critical_decision_windows",
+    "wealth_cycle_analysis",
+    "career_growth_timeline",
+    "relationship_timing_patterns",
+    "business_brand_naming",
+    "signature_energy_analysis",
+    "mobile_optimization_strategy",
+    "life_strategy_recommendations",
+    "priority_action_plan",
+    "risk_alerts_and_mitigation",
+    "premium_summary_narrative",
+}
 
 
 def _clean_text(value: Any) -> str:
@@ -129,6 +168,47 @@ def _extract_hindi_title(section: Dict[str, Any], fallback_key: str) -> str:
 def _sanitize_hindi_text(value: str) -> str:
     cleaned = _strip_latin(value)
     return cleaned if cleaned else HINDI_FALLBACK_TEXT
+
+
+def _is_premium_section(section_key: str) -> bool:
+    return _clean_text(section_key) in set(ENTERPRISE_SECTIONS)
+
+
+def _uses_targeted_premium_formatter(section_key: str) -> bool:
+    return _clean_text(section_key) in PREMIUM_TARGETED_PAGE_KEYS
+
+
+def _sanitize_premium_body_text(value: str) -> str:
+    text = _clean_text(value)
+    if not text:
+        return ""
+    lowered = text.lower()
+    for source, target in PREMIUM_NARRATIVE_NORMALIZATIONS.items():
+        lowered = lowered.replace(source, target)
+    for source, target in PREMIUM_BODY_BANNED_PHRASES.items():
+        lowered = lowered.replace(source.lower(), target)
+    lowered = re.sub(r"\s+", " ", lowered).strip(" ,|/-")
+    if not lowered:
+        return ""
+    return lowered[0].upper() + lowered[1:] if len(lowered) > 1 else lowered.upper()
+
+
+def _premium_evidence_blocks(section: Dict[str, Any]) -> List[str]:
+    blocks: List[str] = []
+    loaded = [item for item in (section.get("loadedEnergies") or []) if _clean_text(item)]
+    if loaded:
+        blocks.append(f"{DISPLAY_LABELS_HI['energyIndicators']}: {', '.join(loaded[:3])}")
+    highlights = []
+    for item in (section.get("scoreHighlights") or []):
+        if not isinstance(item, dict):
+            continue
+        label = _clean_text(item.get("label"))
+        value = _clean_text(item.get("value"))
+        if label and value:
+            highlights.append(f"{label}: {value}")
+    if highlights:
+        blocks.append(f"{DISPLAY_LABELS_HI['keyMetrics']}: {' | '.join(highlights[:3])}")
+    return blocks
 
 
 def _is_hindi_dominant(value: str) -> bool:
@@ -349,7 +429,27 @@ def to_legacy_report_sections(sections: List[Dict[str, Any]]) -> List[Dict[str, 
         risk_text = _clean_text(section.get("keyRisk"))
         guidance_text = _clean_text(section.get("practicalGuidance"))
 
-        if section.get("sectionKey") == "lucky_numbers_unlucky_numbers_neutral_numbers":
+        if _is_premium_section(_clean_text(section.get("sectionKey"))):
+            summary_text = _sanitize_premium_body_text(summary_text)
+            strength_text = _sanitize_premium_body_text(strength_text)
+            risk_text = _sanitize_premium_body_text(risk_text)
+            guidance_text = _sanitize_premium_body_text(guidance_text)
+            if _uses_targeted_premium_formatter(_clean_text(section.get("sectionKey"))):
+                blocks = [
+                    f"{DISPLAY_LABELS_HI['summary']}: {summary_text}",
+                    f"{DISPLAY_LABELS_HI['keyStrength']}: {strength_text}",
+                    f"{DISPLAY_LABELS_HI['keyRisk']}: {risk_text}",
+                    f"{DISPLAY_LABELS_HI['practicalGuidance']}: {guidance_text}",
+                ]
+            else:
+                blocks = [
+                    f"निर्णय: {summary_text}",
+                    f"आधार: {strength_text}",
+                    f"प्रभाव: {risk_text}",
+                    f"क्या करें: {guidance_text}",
+                ]
+            blocks.extend(_premium_evidence_blocks(section))
+        elif section.get("sectionKey") == "lucky_numbers_unlucky_numbers_neutral_numbers":
             blocks = [
                 f"{DISPLAY_LABELS_HI['summary']}: {summary_text}",
                 f"शुभ अंक: {strength_text}",

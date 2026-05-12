@@ -35,11 +35,16 @@ Quality rules:
 - Enforce narrativeConstraints.problemFirstPolicy strictly for remedy/focus/closing sections.
 - If activeCategory is not finance, avoid debt/loan-first remedy framing.
 - Keep outputs concise and human-readable; do not overload sections with unnecessary remedies.
+- If structuredInput, analysisDigest, or pageRoleMap is present, honor them and keep each section aligned to its assigned role/angle.
+- Each section must contribute at least two distinct insights not stated elsewhere.
+- Use conditionalContent rules if present (business_name missing, name_variations missing, gender missing).
 
 Mode instructions:
 - strategy_blueprint: return strategy blueprint JSON only, with section-wise angles.
 - section_generation: return full report envelope JSON.
+- single_section_generation: return full report envelope JSON with exactly one section for the requested sectionKey.
 - targeted_rewrite: rewrite only requested weak sections and preserve section keys.
+- dedupe_pass: rewrite only requested sections to reduce repetition and add new insights while keeping deterministic facts.
 
 Report envelope shape:
 {

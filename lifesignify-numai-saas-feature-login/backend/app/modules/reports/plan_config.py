@@ -867,7 +867,6 @@ PLAN_CONFIGS: Dict[PlanKey, PlanConfig] = {
             "identity.full_name",
             "identity.name_variations",
             "birth_details.date_of_birth",
-            "birth_details.time_of_birth",
             "birth_details.birthplace_city",
             "birth_details.birthplace_country",
             "contact.mobile_number",

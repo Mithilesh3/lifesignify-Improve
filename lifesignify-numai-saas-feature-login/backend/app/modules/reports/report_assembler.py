@@ -378,6 +378,15 @@ def _sanitize_premium_section(
     return cleaned
 
 
+def _has_premium_ai_content(section: Dict[str, Any]) -> bool:
+    if not isinstance(section, dict):
+        return False
+    return any(
+        _sanitize_premium_text(section.get(field))
+        for field in ("summary", "keyStrength", "keyRisk", "practicalGuidance")
+    )
+
+
 BASIC_REMEDY_LANGUAGE_PACKS: Dict[str, Dict[str, List[str]]] = {
     "consistency": {
         "spiritual": [
@@ -5214,37 +5223,13 @@ def _build_final_sections(
 
     for section_key in enabled_sections:
         ai_candidate = ai_sections.get(section_key)
+        has_ai_content = _has_premium_ai_content(ai_candidate) if plan_key == "enterprise" else isinstance(ai_candidate, dict)
 
-        if ai_candidate:
-            if plan_key == "enterprise" and _needs_premium_fallback(ai_candidate):
-                fallback_section = build_fallback_section(
-                    section_key=section_key,
-                    plan=plan_key,
-                    normalized_input=canonical_normalized_input,
-                    numerology_values=numerology_values,
-                    derived_scores=derived_scores,
-                    problem_profile=problem_profile,
-                )
-                final_sections.append(fallback_section)
+        if ai_candidate and has_ai_content:
+            if plan_key == "enterprise":
+                final_sections.append(_sanitize_premium_section(ai_candidate))
             else:
-                if plan_key == "enterprise":
-                    fallback_section = build_fallback_section(
-                        section_key=section_key,
-                        plan=plan_key,
-                        normalized_input=canonical_normalized_input,
-                        numerology_values=numerology_values,
-                        derived_scores=derived_scores,
-                        problem_profile=problem_profile,
-                    )
-                    final_sections.append(
-                        _sanitize_premium_section(
-                            ai_candidate,
-                            fallback=fallback_section,
-                            force_summary_from_fallback=True,
-                        )
-                    )
-                else:
-                    final_sections.append(ai_candidate)
+                final_sections.append(ai_candidate)
             continue
 
         if not allow_deterministic_fallback:
@@ -5369,8 +5354,8 @@ def build_plan_aware_report(*, intake_data: Dict[str, Any], resolved_plan: str) 
         and language_pref in {"", "hindi"}
         and not settings.AI_REPORT_FORCE_LLM_NARRATIVE
     )
-    # Premium reports must remain deterministic; keep LLM off unless explicitly forced.
-    disable_llm = plan_config.key == "enterprise" and not settings.AI_REPORT_FORCE_LLM_NARRATIVE
+    # Keep the existing BASIC fast-path, but allow premium to use the premium Azure narrative pipeline.
+    disable_llm = False
     if disable_llm or skip_basic_ai:
         ai_result = {
             "reportTitle": "Premium Numerology Report",

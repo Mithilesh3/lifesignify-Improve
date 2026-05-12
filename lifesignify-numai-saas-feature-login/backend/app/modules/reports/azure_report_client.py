@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from copy import deepcopy
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.config import settings
@@ -297,6 +298,103 @@ def _extract_sections(parsed: Dict[str, Any]) -> List[Dict[str, Any]]:
     return normalized_sections
 
 
+def _section_summary(section: Dict[str, Any]) -> str:
+    if not isinstance(section, dict):
+        return ""
+    summary = _clean_text(section.get("summary"))
+    return summary[:220]
+
+
+def _build_section_memory(sections: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    memory: List[Dict[str, str]] = []
+    for section in sections:
+        key = _clean_text(section.get("sectionKey"))
+        if not key:
+            continue
+        summary = _section_summary(section)
+        if summary:
+            memory.append({"sectionKey": key, "summary": summary})
+    return memory
+
+
+def _build_nearby_memory(
+    sections: List[Dict[str, Any]],
+    *,
+    limit: int = 4,
+) -> List[Dict[str, str]]:
+    if limit <= 0:
+        return []
+    return _build_section_memory(sections[-limit:])
+
+
+def _extract_repeated_phrases(sections: List[Dict[str, Any]]) -> List[str]:
+    counts: Dict[str, int] = {}
+    for section in sections:
+        text = _section_problem_text(section)
+        if not text:
+            continue
+        sentences = re.split(r"[।.!?]+", text)
+        for sentence in sentences:
+            cleaned = sentence.strip()
+            if len(cleaned) < 18:
+                continue
+            counts[cleaned] = counts.get(cleaned, 0) + 1
+    repeated = [sentence for sentence, count in counts.items() if count > 1]
+    repeated.sort(key=lambda item: counts.get(item, 0), reverse=True)
+    return repeated[:12]
+
+
+def _clone_ai_payload_for_sections(
+    *,
+    ai_payload: Dict[str, Any],
+    section_keys: List[str],
+    previous_page_summaries: Optional[List[Dict[str, str]]] = None,
+) -> Dict[str, Any]:
+    cloned = deepcopy(ai_payload)
+    cloned["sectionKeys"] = list(section_keys)
+    cloned["enabledSections"] = list(section_keys)
+    cloned["sectionExecutionOrder"] = list(section_keys)
+    constraints = cloned.get("narrativeConstraints") if isinstance(cloned.get("narrativeConstraints"), dict) else {}
+    if not isinstance(constraints, dict):
+        constraints = {}
+        cloned["narrativeConstraints"] = constraints
+    multi_step = constraints.get("multiStep") if isinstance(constraints.get("multiStep"), dict) else {}
+    multi_step["usePreviousSummaries"] = True
+    multi_step["generationGranularity"] = "page_by_page"
+    constraints["multiStep"] = multi_step
+    cloned["previousPageSummaries"] = previous_page_summaries or []
+    return cloned
+
+
+def _strategy_plan_for_section(strategy_blueprint: Dict[str, Any], section_key: str) -> Dict[str, Any]:
+    section_plans = strategy_blueprint.get("sectionPlans") if isinstance(strategy_blueprint, dict) else None
+    if not isinstance(section_plans, list):
+        return {}
+    for item in section_plans:
+        if isinstance(item, dict) and _clean_text(item.get("sectionKey")) == section_key:
+            return item
+    return {}
+
+
+def _page_role_for_section(ai_payload: Dict[str, Any], section_key: str) -> Dict[str, Any]:
+    page_role_map = ai_payload.get("pageRoleMap") if isinstance(ai_payload.get("pageRoleMap"), dict) else {}
+    item = page_role_map.get(section_key)
+    return item if isinstance(item, dict) else {}
+
+
+def _avoid_phrases_for_section(ai_payload: Dict[str, Any], section_key: str, previous_sections: List[Dict[str, Any]]) -> List[str]:
+    blocked = _extract_repeated_phrases(previous_sections)
+    role = _page_role_for_section(ai_payload, section_key)
+    avoid_themes = role.get("avoidThemes") if isinstance(role.get("avoidThemes"), list) else []
+    blocked.extend(str(item).strip() for item in avoid_themes if str(item).strip())
+    deduped: List[str] = []
+    for item in blocked:
+        cleaned = _clean_text(item)
+        if cleaned and cleaned not in deduped:
+            deduped.append(cleaned)
+    return deduped[:24]
+
+
 def _problem_context(ai_payload: Dict[str, Any]) -> Tuple[str, str]:
     deterministic = ai_payload.get("deterministic") if isinstance(ai_payload, dict) else {}
     if not isinstance(deterministic, dict):
@@ -531,6 +629,84 @@ def _run_section_pass(*, ai_payload: Dict[str, Any], strategy_blueprint: Dict[st
     return _parse_json_response(raw_text)
 
 
+def _run_single_section_pass(
+    *,
+    ai_payload: Dict[str, Any],
+    strategy_blueprint: Dict[str, Any],
+    section_key: str,
+    page_number: int,
+    total_pages: int,
+    previous_sections: List[Dict[str, Any]],
+) -> Tuple[Optional[Dict[str, Any]], bool]:
+    scoped_payload = _clone_ai_payload_for_sections(
+        ai_payload=ai_payload,
+        section_keys=[section_key],
+        previous_page_summaries=_build_nearby_memory(previous_sections, limit=4),
+    )
+    page_role = _page_role_for_section(ai_payload, section_key)
+    is_name_analysis_page = _clean_text(page_role.get("cluster")) == "name-analysis"
+    strict_rules = [
+        "Return report envelope JSON only",
+        "Generate exactly one section for the requested sectionKey",
+        "Do not repeat advisory language from previousPageSummaries",
+        "Do not reuse the analytical angle listed in pageRole.avoidThemes",
+        "Add at least two new insights beyond previousPageSummaries",
+        "Keep this section content-rich: intro, deep interpretation, practical implication, recommendation",
+    ]
+    if is_name_analysis_page:
+        page_template = page_role.get("template") if isinstance(page_role.get("template"), dict) else {}
+        template_field_schema = page_template.get("fieldSchema") if isinstance(page_template.get("fieldSchema"), dict) else {}
+        template_focus_only = page_template.get("focusOnly") if isinstance(page_template.get("focusOnly"), list) else []
+        template_must_avoid = page_template.get("mustAvoid") if isinstance(page_template.get("mustAvoid"), list) else []
+        template_paragraph_logic = (
+            page_template.get("paragraphLogic") if isinstance(page_template.get("paragraphLogic"), list) else []
+        )
+        template_ban_phrases = page_template.get("banPhrases") if isinstance(page_template.get("banPhrases"), list) else []
+        closing_style = _clean_text(page_template.get("closingStyle"))
+        strict_rules.extend(
+            [
+                "For name-analysis pages, do not repeat the same name interpretation across neighboring pages with minor wording changes",
+                "For name-analysis pages, keep the assigned pageRole purpose primary and do not drift into other name-analysis page roles",
+                "Normalize awkward raw user phrases into natural premium Hindi and never quote broken spellings verbatim",
+                "Do not reuse the same advisory sentence from earlier name-analysis pages",
+                "Do not let repeated trait labels drive the main body text for these pages",
+                "If trait labels or scores exist, keep them implicit in interpretation instead of repeating them as paragraph anchors",
+                f"For this page, the output field schema is exactly: summary={_clean_text(template_field_schema.get('summary'))}; keyStrength={_clean_text(template_field_schema.get('keyStrength'))}; keyRisk={_clean_text(template_field_schema.get('keyRisk'))}; practicalGuidance={_clean_text(template_field_schema.get('practicalGuidance'))}",
+                f"For this page, focus only on: {', '.join(str(item) for item in template_focus_only if _clean_text(item))}",
+                f"For this page, explicitly avoid: {', '.join(str(item) for item in template_must_avoid if _clean_text(item))}",
+                f"For this page, follow this paragraph logic exactly: {' | '.join(str(item) for item in template_paragraph_logic if _clean_text(item))}",
+                f"For this page, keep the closing recommendation style as: {closing_style}" if closing_style else "",
+                f"For this page, never use these phrases: {', '.join(str(item) for item in template_ban_phrases if _clean_text(item))}",
+            ]
+        )
+        strict_rules = [rule for rule in strict_rules if rule]
+    request = {
+        "generationMode": "single_section_generation",
+        "task": {
+            "purpose": "Generate exactly one final report section with premium personalization and non-repetition.",
+            "pageNumber": page_number,
+            "totalPages": total_pages,
+            "sectionKey": section_key,
+            "pageRole": page_role,
+            "normalizedNarrativeInput": (
+                ai_payload.get("narrativeInput") if isinstance(ai_payload.get("narrativeInput"), dict) else {}
+            ),
+            "strict": strict_rules,
+        },
+        "strategyBlueprint": {
+            "narrativeStrategy": strategy_blueprint.get("narrativeStrategy"),
+            "sectionPlan": _strategy_plan_for_section(strategy_blueprint, section_key),
+        },
+        "repeatGuard": {
+            "previousPageSummaries": scoped_payload.get("previousPageSummaries") or [],
+            "avoidPhrases": _avoid_phrases_for_section(ai_payload, section_key, previous_sections),
+        },
+        "aiPayload": scoped_payload,
+    }
+    raw_text = _call_azure_json(payload=request, max_tokens=950, temperature=0.2)
+    return _parse_json_response(raw_text)
+
+
 def _merge_targeted_rewrites(
     *,
     base_sections: List[Dict[str, Any]],
@@ -595,6 +771,56 @@ def _run_targeted_rewrite_pass(
     return merged_sections, repaired
 
 
+def _run_dedupe_pass(
+    *,
+    ai_payload: Dict[str, Any],
+    strategy_blueprint: Dict[str, Any],
+    sections: List[Dict[str, Any]],
+    target_keys: List[str],
+    quality: Dict[str, Any],
+) -> Tuple[List[Dict[str, Any]], bool]:
+    if not target_keys:
+        return sections, False
+
+    request = {
+        "generationMode": "dedupe_pass",
+        "task": {
+            "purpose": "Remove repetition and add new insights while preserving deterministic facts.",
+            "rewriteOnlySections": target_keys,
+            "minNewInsightsPerSection": 2,
+            "strict": [
+                "Return report envelope JSON only",
+                "Preserve sectionKey values",
+                "Do not rewrite sections not listed in rewriteOnlySections",
+            ],
+        },
+        "strategyBlueprint": strategy_blueprint,
+        "qualitySignals": quality,
+        "repeatGuard": {
+            "previousSectionSummaries": _build_section_memory(sections),
+            "avoidPhrases": _extract_repeated_phrases(sections),
+        },
+        "currentSections": sections,
+        "aiPayload": ai_payload,
+    }
+
+    raw_text = _call_azure_json(payload=request, max_tokens=2200, temperature=0.1)
+    parsed, repaired = _parse_json_response(raw_text)
+    if not parsed:
+        return sections, repaired
+
+    rewrite_candidates = _extract_sections(parsed)
+    if not rewrite_candidates:
+        return sections, repaired
+
+    merged_sections = _merge_targeted_rewrites(
+        base_sections=sections,
+        rewrite_sections=rewrite_candidates,
+        target_keys=target_keys,
+    )
+    return merged_sections, repaired
+
+
 def generate_report_with_azure(
     *,
     ai_payload: Dict[str, Any],
@@ -602,6 +828,7 @@ def generate_report_with_azure(
     enable_targeted_rewrite: Optional[bool] = None,
 ) -> Dict[str, Any]:
     requested_sections = len(ai_payload.get("enabledSections") or [])
+    is_premium_plan = _clean_text(ai_payload.get("plan")).upper() == "ENTERPRISE"
     retries = max(0, int(settings.AI_REPORT_AZURE_MAX_RETRIES if max_retries is None else max_retries))
     rewrite_enabled = (
         bool(settings.AI_REPORT_AZURE_ENABLE_TARGETED_REWRITE)
@@ -652,22 +879,86 @@ def generate_report_with_azure(
             }
             return result
 
-        try:
-            parsed, repaired_sections = _run_section_pass(
+        parsed: Optional[Dict[str, Any]] = None
+        repaired_sections = False
+        if is_premium_plan:
+            page_results: List[Dict[str, Any]] = []
+            page_repairs = False
+            page_failed = False
+            ordered_keys = list(ai_payload.get("enabledSections") or [])
+            total_pages = len(ordered_keys)
+            for index, section_key in enumerate(ordered_keys, start=1):
+                try:
+                    section_parsed, section_repaired = _run_single_section_pass(
+                        ai_payload=ai_payload,
+                        strategy_blueprint=strategy_blueprint or {},
+                        section_key=section_key,
+                        page_number=index,
+                        total_pages=total_pages,
+                        previous_sections=page_results,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Azure single-section pass failed on attempt %s for %s: %s",
+                        attempt + 1,
+                        section_key,
+                        exc,
+                    )
+                    page_failed = True
+                    break
+                if not section_parsed:
+                    logger.warning(
+                        "Azure single-section parse failed on attempt %s for %s",
+                        attempt + 1,
+                        section_key,
+                    )
+                    page_failed = True
+                    break
+                extracted = _extract_sections(section_parsed)
+                matched = next(
+                    (
+                        section
+                        for section in extracted
+                        if _clean_text(section.get("sectionKey")) == section_key
+                    ),
+                    None,
+                )
+                if not matched:
+                    logger.warning(
+                        "Azure single-section payload missing requested key on attempt %s for %s",
+                        attempt + 1,
+                        section_key,
+                    )
+                    page_failed = True
+                    break
+                page_results.append(matched)
+                page_repairs = page_repairs or section_repaired
+            if page_failed:
+                attempt += 1
+                continue
+            parsed = _build_report_skeleton(
                 ai_payload=ai_payload,
-                strategy_blueprint=strategy_blueprint or {},
+                sections=page_results,
             )
-        except Exception as exc:
-            logger.warning("Azure section pass failed on attempt %s: %s", attempt + 1, exc)
-            attempt += 1
-            continue
+            repaired_sections = page_repairs
+            valid_sections = page_results
+        else:
+            try:
+                parsed, repaired_sections = _run_section_pass(
+                    ai_payload=ai_payload,
+                    strategy_blueprint=strategy_blueprint or {},
+                )
+            except Exception as exc:
+                logger.warning("Azure section pass failed on attempt %s: %s", attempt + 1, exc)
+                attempt += 1
+                continue
 
-        if not parsed:
-            logger.warning("Azure section pass parse failed on attempt %s", attempt + 1)
-            attempt += 1
-            continue
+            if not parsed:
+                logger.warning("Azure section pass parse failed on attempt %s", attempt + 1)
+                attempt += 1
+                continue
 
-        valid_sections = _extract_sections(parsed)
+            valid_sections = _extract_sections(parsed)
         valid_sections, problem_rewrite_count = _enforce_problem_first_consistency(
             sections=valid_sections,
             ai_payload=ai_payload,
@@ -704,8 +995,43 @@ def generate_report_with_azure(
             except Exception as exc:
                 logger.warning("Azure rewrite pass failed on attempt %s: %s", attempt + 1, exc)
 
+        dedupe_triggered = False
+        repaired_dedupe = False
+        avg_similarity = float(quality.get("avgSectionSimilarity") or 0.0)
+        section_scores = quality.get("sectionScores") if isinstance(quality.get("sectionScores"), dict) else {}
+        dedupe_keys = list(weak_keys)
+        for key, score in section_scores.items():
+            if not isinstance(score, dict):
+                continue
+            if float(score.get("maxSimilarity") or 0) >= 0.86 or int(score.get("wordCount") or 0) < 40:
+                if key not in dedupe_keys:
+                    dedupe_keys.append(key)
+        if is_premium_plan and valid_sections:
+            ordered_repetitive_keys = [section.get("sectionKey") for section in valid_sections if section.get("sectionKey")]
+            dedupe_keys = [key for key in ordered_repetitive_keys if key]
+        if ((is_premium_plan and dedupe_keys) or (avg_similarity >= 0.82 and dedupe_keys)):
+            dedupe_triggered = True
+            try:
+                deduped_sections, repaired_dedupe = _run_dedupe_pass(
+                    ai_payload=ai_payload,
+                    strategy_blueprint=strategy_blueprint or {},
+                    sections=valid_sections,
+                    target_keys=sorted(set(dedupe_keys)),
+                    quality=quality,
+                )
+                valid_sections = deduped_sections
+                valid_sections, post_dedupe_problem_count = _enforce_problem_first_consistency(
+                    sections=valid_sections,
+                    ai_payload=ai_payload,
+                )
+                problem_rewrite_count += post_dedupe_problem_count
+                quality = evaluate_narrative_quality(sections=valid_sections, ai_payload=ai_payload)
+                alignment = evaluate_deterministic_alignment(sections=valid_sections, ai_payload=ai_payload)
+            except Exception as exc:
+                logger.warning("Azure dedupe pass failed on attempt %s: %s", attempt + 1, exc)
+
         valid_count = len([section for section in valid_sections if not bool(section.get("omitSection"))])
-        repaired_count = valid_count if (repaired_blueprint or repaired_sections or repaired_rewrite) else 0
+        repaired_count = valid_count if (repaired_blueprint or repaired_sections or repaired_rewrite or repaired_dedupe) else 0
         fallback_sections = max(requested_sections - valid_count, 0)
         full_fallback = valid_count == 0
 
@@ -724,6 +1050,7 @@ def generate_report_with_azure(
                 "avg_section_similarity": quality.get("avgSectionSimilarity"),
                 "personalization_score": quality.get("personalizationScore"),
                 "deterministic_coverage": alignment.get("deterministicCoverage"),
+                "dedupe_triggered": dedupe_triggered,
             },
         )
 
@@ -740,6 +1067,7 @@ def generate_report_with_azure(
             "mode": "multi_pass",
             "rewriteTriggered": rewrite_triggered,
             "problemConsistencyRewrites": problem_rewrite_count,
+            "dedupeTriggered": dedupe_triggered,
         }
         return result
 

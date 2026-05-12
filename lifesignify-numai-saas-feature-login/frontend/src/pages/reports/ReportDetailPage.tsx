@@ -171,24 +171,18 @@ function getResolvedNumbers(report: ReportResponse): DeterministicNumbers {
   };
 }
 
-function getSectionSortValue(section: HindiSection) {
-  const title = String(section.title || "");
-  const match = title.match(/^\s*(\d+)\./);
-  const titleNumber = match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
-  return [titleNumber, section.order ?? Number.MAX_SAFE_INTEGER] as const;
-}
-
 function adaptCanonicalSection(
   section: CanonicalReportSection | StructuredReportSection,
   index: number,
 ): HindiSection {
   if ("content" in section && !("summary" in section)) {
-    const content = String(section.content || "").trim();
-    const keyPoints = (section.keyPoints || []).filter((item) => String(item || "").trim());
-    const logicalReason = String(section.logicalReason || "").trim();
-    const rawKey = String(section.sectionKey || "").toLowerCase();
+    const structuredSection = section as StructuredReportSection;
+    const content = String(structuredSection.content || "").trim();
+    const keyPoints = (structuredSection.keyPoints || []).filter((item) => String(item || "").trim());
+    const logicalReason = String(structuredSection.logicalReason || "").trim();
+    const rawKey = String(structuredSection.sectionKey || "").toLowerCase();
     const isLoShu = rawKey.includes("lo_shu") || rawKey.includes("loshu");
-    const layout = isLoShu ? "diagnostic_grid" : String((section as any).layout || "premium_card");
+    const layout = isLoShu ? "diagnostic_grid" : String(structuredSection.layout || "premium_card");
 
     const blocks: string[] = [];
     if (content) blocks.push(content);
@@ -197,15 +191,20 @@ function adaptCanonicalSection(
 
     return {
       order: index + 1,
-      key: section.sectionKey,
-      title: section.sectionTitle || section.sectionTitleHindi || section.sectionTitleEnglish || "Report Section",
+      key: structuredSection.sectionKey,
+      title:
+        structuredSection.sectionTitle ||
+        structuredSection.sectionTitleHindi ||
+        structuredSection.sectionTitleEnglish ||
+        "Report Section",
       subtitle: "",
       layout,
       blocks: blocks.filter((line) => String(line || "").trim()),
     };
   }
 
-  const scoreLines = (section.scoreHighlights || [])
+  const canonicalSection = section as CanonicalReportSection;
+  const scoreLines = (canonicalSection.scoreHighlights || [])
     .filter((item) => String(item?.label || "").trim() && String(item?.value || "").trim())
     .map((item) => `${item.label}: ${item.value}`);
 
@@ -215,27 +214,27 @@ function adaptCanonicalSection(
     if (text) blocks.push(text);
   };
 
-  pushIf(section.summary);
-  pushIf(section.keyStrength);
-  pushIf(section.keyRisk);
-  pushIf(section.practicalGuidance);
+  pushIf(canonicalSection.summary);
+  pushIf(canonicalSection.keyStrength);
+  pushIf(canonicalSection.keyRisk);
+  pushIf(canonicalSection.practicalGuidance);
 
-  if ((section.loadedEnergies || []).length) {
-    blocks.push(`Key Traits: ${(section.loadedEnergies || []).join(", ")}`);
+  if ((canonicalSection.loadedEnergies || []).length) {
+    blocks.push(`Key Traits: ${(canonicalSection.loadedEnergies || []).join(", ")}`);
   }
 
   if (scoreLines.length) {
     blocks.push(...scoreLines);
   }
 
-  const canonicalKey = String(section.sectionKey || "").toLowerCase();
+  const canonicalKey = String(canonicalSection.sectionKey || "").toLowerCase();
   const canonicalIsLoShu = canonicalKey.includes("lo_shu") || canonicalKey.includes("loshu");
-  const canonicalLayout = canonicalIsLoShu ? "diagnostic_grid" : String((section as any).layout || "premium_card");
+  const canonicalLayout = canonicalIsLoShu ? "diagnostic_grid" : "premium_card";
 
   return {
     order: index + 1,
-    key: section.sectionKey,
-    title: section.sectionTitle,
+    key: canonicalSection.sectionKey,
+    title: canonicalSection.sectionTitle || "Report Section",
     subtitle: "",
     layout: canonicalLayout,
     blocks: blocks.filter((line) => String(line || "").trim()),
@@ -397,6 +396,16 @@ function resolveReportName(report: ReportResponse) {
   const canonicalInput = report.content?.normalizedInput || {};
   const legacyInput = report.content?.input_normalized || {};
   return String(canonicalInput.fullName || legacyInput.name || "").trim();
+}
+
+function resolveReportLanguageMode(report: ReportResponse) {
+  return String(
+    report?.content?.meta?.language ||
+      report?.content?.normalizedInput?.language ||
+      report?.content?.input_normalized?.language ||
+      report?.content?.deterministic?.normalizedInput?.language ||
+      "hindi",
+  ).toLowerCase();
 }
 
 function resolveFirstName(report: ReportResponse) {
@@ -1727,13 +1736,6 @@ function CoverPage({ report, pageNumber, totalPages }: { report: ReportResponse;
       (report as any)?.content?.meta?.llmOnly ||
       (report as any)?.content?.llm_only,
   );
-  const languageMode = String(
-    report?.content?.meta?.language ||
-      report?.content?.normalizedInput?.language ||
-      report?.content?.input_normalized?.language ||
-      report?.content?.deterministic?.normalizedInput?.language ||
-      "hindi",
-  ).toLowerCase();
   const canonicalBirthCity = String(canonicalInput.city || "").trim();
   const resolvedBirthPlace =
     legacyInput.birth_place ||
@@ -1860,6 +1862,7 @@ function CoverPage({ report, pageNumber, totalPages }: { report: ReportResponse;
 function SectionContent({ section, report }: { section: HindiSection; report: ReportResponse }) {
   const lines = (section.blocks || []).filter((item) => String(item || "").trim());
   const layout = String(section.layout || "").toLowerCase();
+  const languageMode = resolveReportLanguageMode(report);
   const normalizedSectionKey = SECTION_KEY_ALIAS_MAP[section.key] || section.key;
   const normalizedSectionTitle = repairDisplayText(section.title || "").toLowerCase();
   const isLifeIntelligencePage = normalizedSectionKey === "dashboard";
@@ -3622,13 +3625,7 @@ function SectionPage({
       (report as any)?.content?.meta?.llmOnly ||
       (report as any)?.content?.llm_only,
   );
-  const languageMode = String(
-    report?.content?.meta?.language ||
-      report?.content?.normalizedInput?.language ||
-      report?.content?.input_normalized?.language ||
-      report?.content?.deterministic?.normalizedInput?.language ||
-      "hindi",
-  ).toLowerCase();
+  const languageMode = resolveReportLanguageMode(report);
   const premiumTitle = resolvePremiumSectionTitle(section.key, section.title);
   const normalizedSectionKey = SECTION_KEY_ALIAS_MAP[section.key] || section.key;
   void getSectionAccent(section, report);
@@ -3764,6 +3761,7 @@ export default function ReportDetailPage() {
   }, []);
 
   const handlePrint = () => {
+    if (!report) return;
     const fullName = resolveReportName(report) || "Report";
     if (!originalTitleRef.current) {
       originalTitleRef.current = document.title;
@@ -3785,7 +3783,7 @@ export default function ReportDetailPage() {
         return filtered.map((section, index) => adaptCanonicalSection(section, index));
       }
 
-      return [];
+      return legacySections;
     },
     [report, llmOnly],
   );

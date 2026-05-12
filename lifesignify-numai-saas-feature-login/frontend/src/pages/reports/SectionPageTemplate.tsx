@@ -25,6 +25,7 @@ export type ReportSectionTemplateData = {
   subtitle?: string;
   type?: SectionTemplateType;
   tag?: string;
+  languageMode?: string;
   summaryItems?: SectionSummaryItem[];
   highlightValue?: string;
   bodyTitle?: string;
